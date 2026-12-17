@@ -18,7 +18,7 @@ from resumen.core.files import atomic_path
 from resumen.core.jsonio import read_json, write_json
 from resumen.core.locks import folder_lock
 from resumen.core.parallel import process_pool, workers
-from resumen.core.paths import absolute, folder_cache
+from resumen.core.paths import absolute, folder_cache, typed
 from resumen.core.progress import Reporter
 
 from .clip import Clip, clip_version, text_embeddings, zero_shot
@@ -47,7 +47,7 @@ def run_analyze(folder: Path | str, rep: Reporter) -> dict:
     acfg = cfg["analysis"]
     fc = folder_cache(folder)
     if not (fc / "assets.json").exists():
-        raise UserError(f'Antes de analizar «{fc.name}» hay que leerla: `uv run resumen ingest "samples/{fc.name}"`.')
+        raise UserError(f"Antes de analizar «{fc.name}» hay que leerla: `uv run resumen ingest {typed(folder)}`.")
     assets_doc = read_json(fc / "assets.json")
     assets = assets_doc["assets"]
     if not assets:

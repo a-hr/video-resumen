@@ -76,8 +76,8 @@ Lo que no se ve leyendo el código: qué se probó, qué se midió y por qué qu
 - **Subidas:** `POST /api/music/upload` (multipart, límite al vuelo), valida y analiza; la
   preescucha va por `GET /api/music/audio?id=…` solo en localhost. Junto al selector se avisa
   de que hay que tener derechos sobre la música. `api.dev_local_music` ofrece también music/.
-- **Seguridad local:** nombres de carpeta y de fichero validados y sin salir de
-  samples/, output/ o .cache/derived/; la API solo escucha en 127.0.0.1.
+- **Seguridad local:** nombres de carpeta y de fichero validados y sin salir de las carpetas de
+  los viajes, output/ o .cache/derived/; la API solo escucha en 127.0.0.1.
 - El `Reporter` base guarda `on_event` como atributo: las subclases deben reasignarlo en
   `__init__` (si no, su método queda tapado).
 - **Plantillas:** cada una define en config.yaml sus fuentes, subtítulo en
@@ -89,7 +89,8 @@ Lo que no se ve leyendo el código: qué se probó, qué se midió y por qué qu
   del plano (`text_position`). El render mide el texto con la fuente real (Pillow), lo parte
   en dos líneas si saldría pequeño, pone un velo degradado detrás (entrada extra que dura
   todo el vídeo con alfa solo en su intervalo) y entra con fundido y una subida del 2 %.
-  Título automático: el nombre de la carpeta si coincide con una ciudad/región de las fotos;
+  Título automático: el nombre del viaje si el usuario se lo ha puesto; si no, el de la carpeta si
+  coincide con una ciudad/región de las fotos;
   con título propio se mantienen las fechas automáticas salvo que se escriba un subtítulo.
 - **Fondo desenfocado:** foto encima con esquinas redondeadas (alphamerge con
   máscara) y sombra suave; fondo a 1/10, gblur 4, más oscuro.

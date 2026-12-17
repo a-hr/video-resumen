@@ -37,7 +37,7 @@ def resolve_texts(
 ) -> Texts:
     """Lo que escribe el usuario manda; lo demás sale de la plantilla (lugar y fechas, con «auto»)."""
     if template.get("title") == "auto":
-        place, dates = auto_title(assets_doc["assets"], assets_doc["name"], aliases)
+        place, dates = auto_title(assets_doc["assets"], assets_doc["name"], aliases, assets_doc.get("trip_name"))
         title = title if title is not None else place
         subtitle = subtitle if subtitle is not None else dates
     elif title is None and template.get("title"):

@@ -42,16 +42,16 @@ def _real_folder(folder: Path) -> Path:
     Al teclear «samples/malaga» en un disco que no distingue mayúsculas, o con las tildes
     compuestas de otra forma, se abriría una segunda caché para las mismas fotos.
     """
-    cache_dir(folder)  # rechaza los nombres que la app se reserva
     full = absolute(folder)
     if not full.is_dir():
         if cache_dir(folder).is_dir():  # p. ej. en un disco sin conectar: lo ya analizado se puede seguir usando
             return folder
         raise UserError(f"No existe la carpeta {full}. Pon las fotos en samples/<nombre del viaje>.")
     names = {p.name: p for p in full.parent.iterdir()}
-    if full.name in names:
-        return folder
-    return next((folder.with_name(p.name) for p in names.values() if p.is_dir() and p.samefile(full)), folder)
+    if full.name not in names:
+        folder = next((folder.with_name(p.name) for p in names.values() if p.is_dir() and p.samefile(full)), folder)
+    cache_dir(folder)  # rechaza los nombres que la app se reserva
+    return folder
 
 
 FolderArg = typer.Argument(..., help="Carpeta de fotos, p. ej. samples/Oporto", callback=_real_folder)

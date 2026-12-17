@@ -33,11 +33,23 @@ pueden cambiar sin tocar lo demás.
 Lo que decide el usuario se guarda aparte y se aplica al rehacer: `overrides.json` para el vídeo (fotos fijadas o
 excluidas) y `album_overrides.json` para el álbum (fotos, papeles, pliegos, encuadres, textos, estilo).
 
+### Viajes y carpetas
+
+Un viaje es una carpeta de fotos, y la app la lee donde esté. Hay dos formas de que aparezca en la lista:
+
+- **Añadirla desde la web:** `core/folder_dialog.py` abre la ventana del sistema (la web pregunta cada poco si ya se
+  ha elegido: Safari corta las peticiones de más de un minuto), `photos/trips.py` comprueba la carpeta y `core/trips.py` apunta en `.cache/trips.json` su **clave**, el nombre que escribe el usuario y dónde está.
+- **Ponerla dentro de `samples/`:** su clave y su nombre son los de la carpeta, mientras nadie le ponga otro.
+
+La clave (`key_of`) es lo que arriba aparece como `<carpeta>`: da nombre a la caché, a los resultados y a las URL, y no
+cambia aunque se cambie el nombre del viaje. El nombre (`name_of`) es solo para enseñarlo y para los títulos. Nunca uses
+`folder.name` para ninguna de las dos cosas: dos viajes pueden estar en carpetas que se llamen igual.
+
 ## El código
 
 ```
 src/resumen/
-  core/      rutas, configuración, errores, caché, progreso, programas externos, descargas
+  core/      rutas, viajes, configuración, errores, caché, progreso, programas externos, descargas
   photos/    lo común a vídeo y álbum
     ingest/    leer la carpeta: emparejar Live Photos, EXIF, miniaturas en sRGB
     analyze/   medir cada foto: calidad, caras, movimiento, CLIP
@@ -64,7 +76,7 @@ src/resumen/
   system/    `resumen doctor` y `resumen serve`
 
 frontend/src/
-  app/       arranque, cabecera y elección de carpeta
+  app/       arranque, cabecera, lista de viajes y «Añadir viaje»
   video/     página del vídeo
   album/     página del álbum
   shared/    cliente HTTP, componentes y utilidades comunes
@@ -105,6 +117,8 @@ core  ←  photos  ←  video
   extractor y versión. Si cambias cómo se calcula algo, sube su `*_VERSION`: solo se recalcula eso.
 - **Todo es determinista:** las mismas fotos con los mismos ajustes dan el mismo vídeo y el mismo álbum.
 - **Los errores que el usuario puede arreglar son `UserError`:** la web los enseña como mensaje y la CLI sin traza.
+- **Por la API no entra ninguna ruta del disco:** una carpeta de fuera solo se añade eligiéndola en la ventana del
+  sistema. La web recibe un código de la última elección y lo devuelve con el nombre.
 - **Solo local:** la API escucha en `127.0.0.1` y rechaza peticiones que vengan de otras webs. Nada que salga a internet
   puede llevar fotos, coordenadas, nombres ni títulos; qué se descarga está en el [README](../README.md).
 

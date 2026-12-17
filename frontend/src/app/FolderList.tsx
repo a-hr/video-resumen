@@ -12,7 +12,7 @@ export function FolderList({
   onSelect: (name: string) => void;
 }) {
   return (
-    <nav aria-label="Carpetas" className="space-y-1.5">
+    <nav aria-label="Viajes" className="space-y-1.5">
       {folders.map((f) => (
         <button
           key={f.name}
@@ -25,23 +25,25 @@ export function FolderList({
               : "hover:bg-stone-200/60 dark:hover:bg-stone-900"
           }`}
         >
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-medium">{f.name}</span>
+          <div className="font-medium break-words">{f.title}</div>
+          <div className="mt-1 flex items-center justify-between gap-2">
+            <span className="text-xs text-stone-500 dark:text-stone-400">
+              {f.photos} fotos
+              {!album &&
+                f.videos.length > 0 &&
+                ` · ${f.videos.length} vídeo${f.videos.length > 1 ? "s" : ""}`}
+            </span>
             {f.job ? (
               <span className="text-xs text-accent">{Math.round(f.job.progress * 100)}%</span>
             ) : (album ? f.has_album : f.analyzed) ? (
-              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
-                {album ? "Con álbum" : "Analizada"}
+              <span className="flex-none rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-medium text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300">
+                {album ? "Con álbum" : "Analizado"}
               </span>
             ) : (
-              <span className="rounded-full bg-stone-200 px-2 py-0.5 text-[11px] text-stone-600 dark:bg-stone-800 dark:text-stone-400">
+              <span className="flex-none rounded-full bg-stone-200 px-2 py-0.5 text-[11px] text-stone-600 dark:bg-stone-800 dark:text-stone-400">
                 {album ? "Sin álbum" : "Sin analizar"}
               </span>
             )}
-          </div>
-          <div className="mt-0.5 text-xs text-stone-500 dark:text-stone-400">
-            {f.photos} fotos
-            {!album && f.videos.length > 0 && ` · ${f.videos.length} vídeo${f.videos.length > 1 ? "s" : ""}`}
           </div>
         </button>
       ))}

@@ -8,6 +8,7 @@ from resumen.core import paths
 from resumen.core.config import check_option, load_config
 from resumen.core.errors import UserError
 from resumen.core.progress import Reporter
+from resumen.core.trips import key_of
 
 from .deps import check_song
 from .jobs import JobReporter
@@ -55,8 +56,8 @@ def build_timeline(folder: Path, st: Settings, rep: Reporter | None = None) -> d
 
 def video_names(folder: Path) -> list[str]:
     """Los vídeos que pueden ser de esta carpeta. Exactos: «Roma_*» incluiría los de «Roma_2»."""
-    cfg = load_config()
-    return [f"{folder.name}_{t}_{f}.mp4" for t in sorted(cfg["templates"]) for f in sorted(cfg["output"]["formats"])]
+    cfg, key = load_config(), key_of(folder)
+    return [f"{key}_{t}_{f}.mp4" for t in sorted(cfg["templates"]) for f in sorted(cfg["output"]["formats"])]
 
 
 def videos(folder: Path) -> list[str]:

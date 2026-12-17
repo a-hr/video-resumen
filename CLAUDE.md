@@ -16,7 +16,8 @@ Antes de cambiar algo, lee lo que toque:
 - **Ninguna foto sale del equipo:** nada de servicios externos ni artefactos con fotos, tampoco para enseñar un
   resultado. Las peticiones a internet no llevan fotos, coordenadas, nombres ni títulos.
 - **Seguridad local:** la API solo escucha en 127.0.0.1; los nombres de carpeta y fichero que llegan se validan y no
-  salen de samples/, output/ ni .cache/.
+  salen de las carpetas de los viajes, output/ ni .cache/. Una carpeta de fuera de samples/ solo entra si el usuario la
+  elige en la ventana del sistema: la API no acepta rutas. Sus fotos, también de solo lectura.
 - Interfaz, mensajes y documentación en español.
 - Los trabajos grandes van por fases: un commit por fase y parar al final de cada una.
 - Todo umbral o peso ajustable va en `config.yaml`, no en el código.
@@ -48,6 +49,8 @@ Las vistas HTML de depuración quedan en `.cache/<viaje>/`; para verlas, sirve `
 (`.claude/launch.json` → `cache-static`).
 
 ## Cuidado con
+- **Clave y nombre de un viaje** (`core/trips.py`): la clave da nombre a la caché, a los resultados y a las URL; el nombre lo
+  escribe el usuario. Nunca `folder.name`.
 - **Encuadres con giro:** `album/geometry/framing.py` y `frontend/src/album/lib/framing.ts` son la misma cuenta; se cambian
   a la vez (`tests/fixtures/framing_cases.json` comprueba que coinciden).
 - **Contratos** (`timeline.json`, `album.json`): si cambia un modelo, regenerar el esquema; si el álbum gana un campo que

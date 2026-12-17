@@ -48,7 +48,7 @@ def run_ingest(folder: Path | str, rep: Reporter) -> dict:
     ignored = sorted(ignored + unreadable + broken_clips, key=lambda i: i["file"])
     doc = {
         "folder": rel(folder),
-        "name": folder.name,
+        "name": cache.name,
         "created": datetime.now().astimezone().isoformat(),
         "assets": assets,
         "ignored": ignored,

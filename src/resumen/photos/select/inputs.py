@@ -9,7 +9,8 @@ import numpy as np
 from resumen.core.errors import UserError
 from resumen.core.jsonio import read_json
 from resumen.core.locks import folder_lock
-from resumen.core.paths import cache_dir
+from resumen.core.paths import cache_dir, typed
+from resumen.core.trips import given_name
 
 from .dedup import group_duplicates
 from .filters import hard_filters, reason
@@ -18,11 +19,15 @@ from .selection import Similarity
 
 
 def load_inputs(folder: Path | str) -> tuple[dict, dict[str, dict], np.ndarray, dict[str, int]]:
-    """assets.json, features de analysis.json y embeddings CLIP (matriz + índice por id)."""
+    """assets.json, features de analysis.json y embeddings CLIP (matriz + índice por id).
+
+    El primero lleva además `trip_name`, el nombre que el usuario le ha puesto al viaje (o None):
+    no se guarda con las fotos para que cambiarlo no obligue a volver a leerlas.
+    """
     fc = cache_dir(folder)
     files = fc / "assets.json", fc / "analysis.json", fc / "embeddings.npz"
     if not all(f.exists() for f in files):
-        raise UserError(f'«{fc.name}» aún no está analizada: `uv run resumen prepare "samples/{fc.name}"`.')
+        raise UserError(f"«{fc.name}» aún no está analizada: `uv run resumen prepare {typed(folder)}`.")
     with folder_lock(folder):  # los tres van a juego: que no los cambie un análisis a medio leer
         assets_doc, feats = read_json(files[0]), read_json(files[1])["features"]
         with np.load(files[2]) as npz:
@@ -30,9 +35,9 @@ def load_inputs(folder: Path | str) -> tuple[dict, dict[str, dict], np.ndarray, 
     emb_index = {str(i): k for k, i in enumerate(ids)}
     if any(a["id"] not in feats or a["id"] not in emb_index for a in assets_doc["assets"]):
         raise UserError(
-            f'Hay fotos nuevas en «{fc.name}»: vuelve a analizarla (`uv run resumen analyze "samples/{fc.name}"`).'
+            f"Hay fotos nuevas en «{fc.name}»: vuelve a analizarla (`uv run resumen analyze {typed(folder)}`)."
         )
-    return assets_doc, feats, embs, emb_index
+    return {**assets_doc, "trip_name": given_name(folder)}, feats, embs, emb_index
 
 
 def similarity(embs: np.ndarray, emb_index: dict[str, int], floor: float) -> tuple[Similarity, Similarity]:

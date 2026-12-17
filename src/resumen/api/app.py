@@ -15,8 +15,9 @@ from starlette.types import ASGIApp, Receive, Scope, Send
 
 from resumen.core import paths
 from resumen.core.errors import UserError
+from resumen.core.folder_dialog import close_dialog
 
-from .routes import album, files, folders, jobs, music, video
+from .routes import album, files, folders, jobs, music, trips, video
 
 LOCAL_HOSTS = ["127.0.0.1", "localhost", "testserver"]  # «testserver»: el cliente de los tests
 READ_ONLY = {"GET", "HEAD", "OPTIONS"}
@@ -48,12 +49,14 @@ class Web(StaticFiles):
 
 
 @asynccontextmanager
-async def prepare_folders(app: FastAPI) -> AsyncIterator[None]:
-    """En un clon recién hecho no hay dónde poner las fotos ni las canciones. Si ya existen, no se tocan."""
+async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    """Al arrancar, crea las carpetas que falten (en un clon recién hecho no hay ninguna); las que hay no se tocan.
+    Al parar, cierra la ventana de elegir carpeta si se quedó abierta."""
     for folder in (paths.SAMPLES, paths.MUSIC, paths.CACHE, paths.OUTPUT):
         if not folder.is_symlink():  # un enlace a un disco sin conectar también «no existe»
             folder.mkdir(parents=True, exist_ok=True)
     yield
+    close_dialog()
 
 
 async def explain(request: Request, error: Exception) -> JSONResponse:
@@ -66,12 +69,12 @@ def create_app(web: bool = True) -> FastAPI:
         docs_url="/api/docs",
         redoc_url=None,
         openapi_url="/api/openapi.json",
-        lifespan=prepare_folders,
+        lifespan=lifespan,
     )
     app.add_middleware(LocalOriginMiddleware)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=LOCAL_HOSTS)
     app.add_exception_handler(UserError, explain)
-    for routes in (folders, video, music, jobs, files, album):
+    for routes in (folders, trips, video, music, jobs, files, album):
         app.include_router(routes.router)
     if web and paths.WEB.is_dir():  # el último: se queda con todo lo que no sea de la API
         # En Windows los tipos salen del registro, donde «.js» puede ser texto: el navegador no ejecutaría la web

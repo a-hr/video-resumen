@@ -13,6 +13,7 @@ from typing import Literal
 from resumen.core import paths
 from resumen.core.config import load_config
 from resumen.core.tools import ffmpeg_problems, run_tool, tool
+from resumen.core.trips import name_of
 from resumen.photos.folders import count_photos, photo_folders
 
 from . import node, web
@@ -120,10 +121,10 @@ def check_disk() -> Check:
 
 
 def check_folders() -> Check:
-    counts = [(p.name, count_photos(p)) for p in photo_folders()]
+    counts = [(name_of(p), count_photos(p)) for p in photo_folders()]
     found = [f"{name} ({n})" for name, n in counts if n]
     if not found:
-        return Check("fotos", "info", "aún no hay ninguna carpeta con fotos", "crea samples/<nombre del viaje>/")
+        return Check("fotos", "info", "aún no hay ninguna carpeta con fotos", "añade un viaje desde la web")
     return Check("fotos", "ok", ", ".join(found))
 
 

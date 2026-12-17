@@ -8,6 +8,7 @@ from fastapi import HTTPException
 
 from resumen.core.jsonio import read_json
 from resumen.core.paths import folder_cache
+from resumen.core.trips import key_of
 from resumen.video.music.analysis import load_analysis
 from resumen.video.music.sources import AudioTrack
 from resumen.video.music.validate import AudioError
@@ -49,7 +50,7 @@ def selection_payload(folder: Path) -> dict:
             }
         )
     return {
-        "folder": folder.name,
+        "folder": key_of(folder),
         "warning": sel.get("warning"),
         **{k: sel[k] for k in SELECTION_FIELDS},
         "items": items,

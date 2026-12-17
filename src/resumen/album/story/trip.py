@@ -21,6 +21,7 @@ class Trip:
         album = cand.cfg["album"]
         self.cfg, self.geo_cfg, self.aliases = album["structure"], album["geo"], cand.cfg.get("place_aliases", {})
         self.folder_name = cand.assets_doc["name"]
+        self.given_name = cand.assets_doc.get("trip_name")  # el que le ha puesto el usuario
         self._wanted = None if cand.manual is None else set(cand.manual)
 
         dated = [it for it in cand.pool if not it["undated"]]
@@ -76,7 +77,7 @@ class Trip:
         c, near = self.center(idx), self.geo_cfg["chapter_city_km"]
         big = self.gazetteer.big_city(c["lat"], c["lon"], near, self.geo_cfg["big_city_population"]) if c else None
         name = (self.aliases.get(big.name) or big.name) if big else self.city_of(idx)
-        return name or self.folder_name
+        return name or self.given_name or self.folder_name
 
     def scene_name(self, chapter: str, idx: list[int], avoid: Iterable[str] = ()) -> str | None:
         geos = [self.photos[i]["geo"] for i in idx]

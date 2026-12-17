@@ -9,6 +9,11 @@ from pydantic import BaseModel, Field, field_validator
 from resumen.album.edits import Op
 
 
+class TripBody(BaseModel):
+    code: str  # el de la carpeta que se acaba de elegir
+    name: str
+
+
 class Settings(BaseModel):
     """Ajustes del vídeo. Los textos en blanco cuentan como no escritos: sale el automático."""
 

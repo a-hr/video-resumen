@@ -1,50 +1,39 @@
-import type { ReactNode } from "react";
-import { useState } from "react";
 import { Button } from "@/shared/ui/Button";
 import { EmptyCard } from "@/shared/ui/EmptyCard";
 import { Spinner } from "@/shared/ui/Spinner";
 import type { FoldersStatus } from "./useFolders";
 
-const Code = ({ children }: { children: ReactNode }) => (
-  <code className="rounded bg-stone-100 px-1 py-0.5 text-stone-800 dark:bg-stone-800 dark:text-stone-200">
-    {children}
-  </code>
-);
-
-const STEPS: { title: string; text: ReactNode }[] = [
+const STEPS: { title: string; text: string }[] = [
   {
-    title: "Crea una carpeta para el viaje",
-    text: (
-      <>
-        Dentro de <Code>samples/</Code>, en la carpeta de este proyecto. Si <Code>samples/</Code> no existe,
-        créala también. Por ejemplo: <Code>samples/Oporto/</Code>
-      </>
-    ),
+    title: "Reúne sus fotos en una carpeta",
+    text: "En HEIC o JPG. Si son Live Photos, deja junto a ellas sus ficheros MOV: así el vídeo puede usarlas en movimiento.",
   },
   {
-    title: "Copia dentro las fotos",
-    text: "En HEIC o JPG. Si son Live Photos, copia también sus ficheros MOV: así el vídeo puede usarlas en movimiento.",
+    title: "Pulsa «Añadir viaje»",
+    text: "Elige esa carpeta, esté donde esté, y ponle nombre al viaje.",
   },
   {
-    title: "Pulsa «Volver a buscar»",
-    text: "La carpeta aparecerá aquí, lista para hacer el vídeo o el álbum.",
+    title: "Haz el vídeo o el álbum",
+    text: "Las fotos se analizan una sola vez y sirven para los dos.",
   },
 ];
 
-/** Lo que se ve mientras no hay carpetas: cargando, esperando a la API, un error o los primeros pasos. */
+/** Lo que se ve mientras no hay viajes: cargando, esperando a la API, un error o los primeros pasos. */
 export function NoFolders({
   status,
   error,
   onRetry,
+  onAdd,
 }: {
   status: FoldersStatus;
   error: string | null;
   onRetry: () => Promise<void>;
+  onAdd: () => void;
 }) {
   if (status === "loading") {
     return (
       <p role="status" className="mt-10 flex items-center justify-center gap-2 text-stone-500">
-        <Spinner /> Buscando tus carpetas…
+        <Spinner /> Buscando tus viajes…
       </p>
     );
   }
@@ -69,7 +58,7 @@ export function NoFolders({
     return (
       <div role="alert">
         <EmptyCard
-          title="No se han podido leer las carpetas"
+          title="No se han podido leer los viajes"
           action={<Button onClick={() => void onRetry()}>Reintentar</Button>}
         >
           {error}
@@ -77,30 +66,17 @@ export function NoFolders({
       </div>
     );
   }
-  return <FirstSteps onSearch={onRetry} />;
+  return <FirstSteps onAdd={onAdd} />;
 }
 
-function FirstSteps({ onSearch }: { onSearch: () => Promise<void> }) {
-  const [searching, setSearching] = useState(false);
-  const [searched, setSearched] = useState(false);
-  async function search() {
-    setSearching(true);
-    await onSearch();
-    setSearching(false);
-    setSearched(true);
-  }
+function FirstSteps({ onAdd }: { onAdd: () => void }) {
   return (
     <EmptyCard
-      title="Aún no hay ninguna carpeta de fotos"
+      title="Empieza por añadir un viaje"
       action={
         <>
-          <Button onClick={() => void search()} disabled={searching}>
-            {searching && <Spinner />} Volver a buscar
-          </Button>
-          <p role="status" className="mt-2 min-h-5 text-sm text-stone-500">
-            {searched && !searching && "Sigue sin haber ninguna carpeta en samples/."}
-          </p>
-          <p className="mt-2 text-xs text-stone-500">
+          <Button onClick={onAdd}>Añadir viaje</Button>
+          <p className="mt-4 text-xs text-stone-500">
             La app solo lee tus fotos: nunca las modifica, las mueve ni las borra, y no salen de este
             ordenador.
           </p>

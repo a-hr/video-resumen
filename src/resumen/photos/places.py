@@ -9,11 +9,13 @@ from resumen.core.dates import format_dates
 from resumen.core.text import fold_name
 
 
-def auto_title(assets: list[dict], folder_name: str, aliases: dict[str, str]) -> tuple[str, str | None]:
+def auto_title(
+    assets: list[dict], folder_name: str, aliases: dict[str, str], trip_name: str | None = None
+) -> tuple[str, str | None]:
     """(lugar, fechas) a partir del GPS (geocodificación offline) y el EXIF.
 
-    Si la carpeta se llama como una ciudad o región de las fotos («Toscana», «Oporto»), se usa
-    ese nombre: es como el usuario llama a su viaje. Si no, la ciudad mayoritaria o la región.
+    Manda el nombre que el usuario le ha puesto al viaje. Si no tiene, y la carpeta se llama como una
+    ciudad o región de las fotos («Toscana», «Oporto»), se usa ese. Si no, la ciudad mayoritaria o la región.
     """
     places = [a["place"] for a in assets if a.get("place")]
     title = folder_name
@@ -29,6 +31,6 @@ def auto_title(assets: list[dict], folder_name: str, aliases: dict[str, str]) ->
             title = city
         else:
             title = Counter(p["region"] for p in places).most_common(1)[0][0] or city
-    title = aliases.get(title, title)
+    title = trip_name or aliases.get(title, title)
     dates = [datetime.fromisoformat(a["taken_at"]) for a in assets if not a.get("undated")]
     return title, (format_dates(dates) if dates else None)

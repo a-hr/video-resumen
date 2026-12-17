@@ -9,7 +9,7 @@ import { PhotoGrid } from "./photos/PhotoGrid";
 import { TimelineView } from "./timeline/TimelineView";
 import type { VideoProject } from "./useVideoProject";
 
-/** Página «Vídeo» de una carpeta: las fotos elegidas, descartadas y candidatas. */
+/** Página «Vídeo» de un viaje: las fotos elegidas, descartadas y candidatas. */
 export function VideoPage({ folder, project }: { folder: Folder; project: VideoProject }) {
   const { selection, analyzeJob } = project;
   const analyzing = analyzeJob?.status === "running";
@@ -17,7 +17,7 @@ export function VideoPage({ folder, project }: { folder: Folder; project: VideoP
     <main className="min-w-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-semibold tracking-tight">{folder.name}</h2>
+          <h2 className="text-2xl font-semibold tracking-tight">{folder.title}</h2>
           <p className="text-sm text-stone-500">
             {folder.photos} fotos
             {selection &&
@@ -63,8 +63,8 @@ function NoSelection({ project }: { project: VideoProject }) {
   if (project.status === "missing") {
     return (
       <EmptyCard
-        title="Esta carpeta aún no está analizada"
-        action={<Button onClick={() => void project.analyze()}>Analizar carpeta</Button>}
+        title="Este viaje aún no está analizado"
+        action={<Button onClick={() => void project.analyze()}>Analizar fotos</Button>}
       >
         Se eligen las mejores fotos, se descartan las borrosas, capturas y duplicados. La primera vez tarda
         unos segundos por cada 100 fotos; después va de caché.

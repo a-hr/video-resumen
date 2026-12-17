@@ -12,8 +12,10 @@ export type Job = {
   elapsed: number;
 };
 
+/** La carpeta de fotos de un viaje. `name` es su clave en las URL; `title`, cómo se llama el viaje. */
 export type Folder = {
   name: string;
+  title: string;
   photos: number;
   analyzed: boolean;
   has_album: boolean;

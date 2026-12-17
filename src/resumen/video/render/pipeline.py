@@ -13,7 +13,7 @@ from resumen.core.files import replace_file
 from resumen.core.jsonio import read_json
 from resumen.core.locks import folder_lock
 from resumen.core.parallel import workers as cores
-from resumen.core.paths import absolute, folder_cache
+from resumen.core.paths import absolute, folder_cache, typed
 from resumen.core.progress import Reporter
 from resumen.core.tools import require_ffmpeg, run_tool
 
@@ -23,8 +23,9 @@ from .segments import render_segment, segment_spec, spec_hash, still_input
 from .text import text_layers
 
 
-def output_path(tl: dict) -> Path:
-    return paths.OUTPUT / f"{Path(tl['folder']).name}_{tl['template']}_{tl['format']['name']}.mp4"
+def output_path(key: str, tl: dict) -> Path:
+    """Dónde va el vídeo del viaje con esa clave."""
+    return paths.OUTPUT / f"{key}_{tl['template']}_{tl['format']['name']}.mp4"
 
 
 def run_render(folder: Path | str, rep: Reporter, workers: int | None = None, timeline: dict | None = None) -> Path:
@@ -32,14 +33,12 @@ def run_render(folder: Path | str, rep: Reporter, workers: int | None = None, ti
     cfg = load_config()
     fc = folder_cache(folder)
     if timeline is None and not (fc / "timeline.json").exists():
-        raise UserError(
-            f'«{fc.name}» aún no tiene montaje: `uv run resumen timeline "samples/{fc.name}" -m <canción>`.'
-        )
+        raise UserError(f"«{fc.name}» aún no tiene montaje: `uv run resumen timeline {typed(folder)} -m <canción>`.")
     tl = timeline or read_json(fc / "timeline.json")
     _check_files(tl)
     ffmpeg = require_ffmpeg()
 
-    out = output_path(tl)
+    out = output_path(fc.name, tl)
     with folder_lock(folder, "render"):  # otro render de la carpeta borraría los segmentos de este
         _render(ffmpeg, tl, cfg, fc, out, workers or cfg["render"]["workers"], rep)
     return out

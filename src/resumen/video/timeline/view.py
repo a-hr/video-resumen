@@ -10,6 +10,7 @@ from resumen.core.files import atomic_path
 from resumen.core.html import read_asset, rel_url
 from resumen.core.jsonio import read_json
 from resumen.core.paths import folder_cache
+from resumen.core.trips import name_of
 from resumen.video.music.analysis import load_analysis
 
 from .checks import check_cuts
@@ -43,5 +44,5 @@ def build_timeline_view(folder: Path | str) -> Path:
     }
     out = fc / "timeline.html"
     with atomic_path(out) as tmp:
-        tmp.write_text(timeline_page(Path(tl["folder"]).name, data), encoding="utf-8")
+        tmp.write_text(timeline_page(name_of(folder), data), encoding="utf-8")
     return out

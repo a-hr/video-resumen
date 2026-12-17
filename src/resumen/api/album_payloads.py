@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from pathlib import Path
+from urllib.parse import quote
 
 from resumen.album import edits as E
 from resumen.album.pdf.pipeline import print_state
@@ -10,6 +11,7 @@ from resumen.album.styles import labels, style_name
 from resumen.core.config import load_config
 from resumen.core.jsonio import read_json
 from resumen.core.paths import folder_cache
+from resumen.core.trips import key_of
 
 from .payloads import derived_url
 
@@ -22,7 +24,7 @@ def album_state(folder: Path) -> dict:
     ed = E.load_edits(folder)
     pdf = print_state(folder, album)  # compara con el libro guardado: antes de tocarlo en `_web_album`
     return {
-        "folder": folder.name,
+        "folder": key_of(folder),
         "manual": ed.selection is not None,
         "edited": not ed.is_empty(),
         "edits": ed.model_dump(mode="json"),
@@ -31,8 +33,8 @@ def album_state(folder: Path) -> dict:
         "styles": labels(cfg),
         "chapters": [_chapter(ch) for ch in story["chapters"]],
         "items": _items(story, album, assets, set(ed.selection or ())),
-        "album": _web_album(album, folder.name),
-        "pdf": pdf and _pdf(pdf, folder.name),
+        "album": _web_album(album, key_of(folder)),
+        "pdf": pdf and _pdf(pdf, key_of(folder)),
         "limits": {
             "min_pages": cfg["pages"]["min"],
             "max_pages": cfg["pages"]["max"],
@@ -65,7 +67,7 @@ def _web_album(album: dict, name: str) -> dict:
                 e["base"] = {
                     "rect": base["rect"],
                     "ground": base["ground"],
-                    "svg": f"/api/album/{name}/maps/{Path(base['svg']).name}",
+                    "svg": f"/api/album/{quote(name, safe='')}/maps/{Path(base['svg']).name}",
                 }
     for f in album["style"]["fonts"]:
         f["url"] = f"/api/album/fonts/{Path(f['path']).name}"
@@ -126,5 +128,5 @@ def _pdf(pdf: dict, name: str) -> dict:
         "fresh": pdf["fresh"],
         "checks": pdf["checks"],
         "spine_mm": pdf["spine_mm"],
-        "files": [{**f, "url": f"/api/album/{name}/files/{f['name']}"} for f in pdf["files"]],
+        "files": [{**f, "url": f"/api/album/{quote(name, safe='')}/files/{quote(f['name'])}"} for f in pdf["files"]],
     }

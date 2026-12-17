@@ -52,15 +52,7 @@ uv run resumen doctor
 
 `doctor` revisa que no falte nada y dice cómo instalar lo que falte.
 
-**3. Tus fotos.** Crea una carpeta por viaje dentro de `samples/`, por ejemplo `samples/Mi viaje/`, y copia dentro las
-fotos. Para el vídeo, copia además alguna canción en `music/` o súbela desde la web. La app solo lee esas carpetas:
-nunca cambia ni borra nada en ellas, y git las ignora.
-
-- Desde la app Fotos del Mac, usa **Archivo → Exportar → Exportar originales sin modificar**: así se conservan la
-  fecha, el lugar y los clips de las Live Photos (`IMG_1234.HEIC` + `IMG_1234.MOV`).
-- Valen HEIC, JPEG y PNG. Las fotos que llegan por WhatsApp pierden fecha y lugar, y no entran solas en la selección.
-
-**4. Arrancar.**
+**3. Arrancar.**
 
 ```bash
 uv run resumen serve --open
@@ -68,9 +60,21 @@ uv run resumen serve --open
 
 La primera vez prepara la web y tarda un poco más. Se abre en <http://127.0.0.1:8000>; para parar, Ctrl+C.
 
+**4. Tus fotos.** Pulsa «Añadir viaje», elige la carpeta que tiene sus fotos, esté donde esté, y ponle nombre: será el
+título del vídeo y del álbum. La app no copia ni mueve nada: lee las fotos donde están y nunca las cambia ni las borra.
+
+- Desde la app Fotos del Mac, usa **Archivo → Exportar → Exportar originales sin modificar**: así se conservan la
+  fecha, el lugar y los clips de las Live Photos (`IMG_1234.HEIC` + `IMG_1234.MOV`).
+- Valen HEIC, JPEG y PNG. Las fotos que llegan por WhatsApp pierden fecha y lugar, y no entran solas en la selección.
+- Para cambiar el nombre de un viaje, añádelo otra vez: elige la misma carpeta y escribe el nuevo. Lo que ya habías hecho
+  se conserva.
+- También aparecen solas las carpetas que pongas dentro de `samples/`, por ejemplo `samples/Mi viaje/`; git las ignora.
+
+Para el vídeo hace falta una canción: súbela desde la web o cópiala en `music/`.
+
 ## Cómo se usa
 
-**Vídeo.** Elige la carpeta y pulsa «Analizar carpeta». Cuando termine verás las fotos elegidas, las descartadas
+**Vídeo.** Elige el viaje y pulsa «Analizar fotos». Cuando termine verás las fotos elegidas, las descartadas
 (con su motivo) y los duplicados; con los botones de cada foto la fijas o la excluyes. Escoge canción, duración, formato y
 plantilla, y pulsa «Generar vídeo».
 
@@ -82,7 +86,8 @@ La primera vez que se analiza un viaje grande (unas 600 fotos) puede tardar vari
 cambios son inmediatos. Los resultados se guardan en `output/`.
 
 Si añades fotos a un viaje ya analizado, pulsa «Volver a analizar» en «Vídeo». Para que el álbum también las tenga en
-cuenta, ejecuta `uv run resumen album make "samples/Mi viaje"`: conserva lo que hayas cambiado.
+cuenta, ejecuta `uv run resumen album make "samples/Mi viaje"` (o la ruta de su carpeta, si está en otro sitio): conserva
+lo que hayas cambiado.
 
 ## Privacidad: qué se descarga y qué no sale nunca
 
@@ -139,10 +144,13 @@ hasta el PDF. `uv run resumen --help` y `uv run resumen album --help` enseñan e
 | «Falta ffmpeg» o «ffmpeg no trae drawtext» | `uv run resumen doctor` dice qué falta. En macOS hace falta `ffmpeg-full`, no `ffmpeg`. Si está en otro sitio, pon la ruta en `config.local.yaml`. |
 | En Windows, un error al cargar `torch` (`c10.dll`, `msvcp140.dll`) | Faltan las bibliotecas de Visual C++: `winget install Microsoft.VCRedist.2015+.x64`. |
 | El puerto 8000 está ocupado | `uv run resumen serve --port 8010` |
-| No aparece mi carpeta, o sale con «0 fotos» | Tiene que ser una carpeta dentro de `samples/`, no un enlace ni un alias, con fotos HEIC, JPEG o PNG. |
+| Al pulsar «Elegir carpeta…» no veo ninguna ventana | Puede haber quedado detrás del navegador: búscala o pulsa «Volver a abrirla». En Linux hace falta `zenity` o `kdialog`. |
+| «El sistema no deja leer…» en un Mac | Da permiso a la terminal en Ajustes del Sistema → Privacidad y seguridad → Archivos y carpetas. |
+| Un viaje ha desaparecido de la lista | Su carpeta ya no está donde estaba. Si es un disco externo, conéctalo; si la has movido, vuelve a añadirla y a analizarla. |
+| No aparece mi carpeta de `samples/`, o sale con «0 fotos» | Tiene que ser una carpeta, no un enlace ni un alias, con fotos HEIC, JPEG o PNG. |
 | El equipo se queda sin memoria | Baja los `workers` en `config.local.yaml` (el ejemplo trae los valores). |
 | Casi todas mis fotos salen descartadas por «sin fecha» | Expórtalas como originales: las que vienen de apps de mensajería pierden la fecha. |
-| Quiero empezar de cero con un viaje | Borra `.cache/<carpeta>/`. Se pierden también las ediciones de ese álbum; las fotos no se tocan. |
+| Quiero empezar de cero con un viaje | Borra su carpeta de `.cache/`: se llama como el viaje cuando lo añadiste (sin signos como «:» y, si ya había otra igual, con un número detrás) o, si está en `samples/`, como su carpeta. `.cache/trips.json` dice cuál es la de cada uno. Se pierden también las ediciones de ese álbum; las fotos no se tocan. |
 
 ## Desarrollo
 

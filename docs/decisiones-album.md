@@ -39,7 +39,7 @@ paso: [album.md](album.md). Los valores concretos están en la sección `album` 
   a un tipo de plano nuevo (general/gente/detalle) + reservas ordenadas (50 %) para la maqueta.
 - **Roles:** portada = mejor «héroe» (escena amplia, poca gente, ≥ 10 MP para ir a sangre);
   cierre = `pick_closer` del vídeo; apertura de cada capítulo = su mejor héroe. No se repiten.
-- **Título:** el del vídeo (`auto_title`); con varios destinos, el nombre de la carpeta.
+- **Título:** el del vídeo (`auto_title`); con varios destinos, el nombre de la carpeta si el viaje no tiene uno propio.
 
 ## Maquetación
 

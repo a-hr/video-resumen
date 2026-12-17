@@ -14,6 +14,7 @@ export function Modal({
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const pressedOutside = useRef(false); // y no dentro, soltando fuera: p. ej. al seleccionar un texto
   const listen = useEffectEvent((e: KeyboardEvent) => onKey?.(e));
   useEffect(() => {
     const d = ref.current!;
@@ -35,7 +36,10 @@ export function Modal({
         e.preventDefault();
         onClose();
       }}
-      onClick={(e) => e.target === e.currentTarget && onClose()}
+      onPointerDown={(e) => {
+        pressedOutside.current = e.target === e.currentTarget;
+      }}
+      onClick={(e) => e.target === e.currentTarget && pressedOutside.current && onClose()}
       className="m-auto max-h-[94vh] max-w-[94vw] overflow-hidden rounded-2xl bg-white p-0 text-stone-900 shadow-2xl backdrop:bg-black/75 dark:bg-stone-900 dark:text-stone-100"
     >
       {children}

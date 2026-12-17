@@ -95,7 +95,7 @@ export function SettingsPanel({
               />
             </Field>
           )}
-          <Field label="Título" hint={autoTitle ? "Vacío: lugar y fechas automáticos" : undefined}>
+          <Field label="Título" hint={autoTitle ? "Vacío: el nombre del viaje y sus fechas" : undefined}>
             <input
               className={inputClass}
               value={settings.title}

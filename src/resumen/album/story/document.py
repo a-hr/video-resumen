@@ -59,9 +59,9 @@ def story_document(cand: Candidates, trip: Trip, plan: BookPlan, chapters: list[
 
 def _trip(cand: Candidates, trip: Trip, chapters: list[dict]) -> dict:
     by_id, texts = {a["id"]: a for a in cand.assets}, cand.edits.texts
-    title, dates = auto_title([by_id[i] for i in trip.ids], trip.folder_name, trip.aliases)
+    title, dates = auto_title([by_id[i] for i in trip.ids], trip.folder_name, trip.aliases, trip.given_name)
     route = list(dict.fromkeys(ch["name"] for ch in chapters))
-    if len(route) > 1:  # varios destinos: el nombre que el usuario dio al viaje
+    if len(route) > 1 and not trip.given_name:  # varios destinos: mejor la carpeta que uno solo de ellos
         title = trip.folder_name.replace("_", " ").replace("-", " ").strip() or title
     stops = [sc["center"] for ch in chapters for sc in ch["scenes"] if sc["center"]]
     return {

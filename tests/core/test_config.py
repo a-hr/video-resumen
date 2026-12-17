@@ -20,8 +20,13 @@ def local(tmp_path, monkeypatch):
     return load
 
 
+def shipped() -> dict:
+    """config.yaml a secas, aunque este equipo tenga su config.local.yaml."""
+    return config._read(config.CONFIG)
+
+
 def test_only_what_is_written_changes(local):
-    base, cfg = config.load_config(), local("render: {workers: 2}\ntools:\n")
+    base, cfg = shipped(), local("render: {workers: 2}\ntools:\n")
     assert cfg["render"] == {**base["render"], "workers": 2}
     assert cfg["tools"] == base["tools"], "una sección vacía no borra la de config.yaml"
 
@@ -36,7 +41,7 @@ def test_the_example_is_valid_once_uncommented(local):
     example = (config.paths.ROOT / "config.local.example.yaml").read_text(encoding="utf-8")
     options = [line[2:] for line in example.splitlines() if re.match(r"#  *[a-z]+: ?", line)]
     assert len(options) > 8
-    base, cfg = config.load_config(), local("\n".join(options))
+    base, cfg = shipped(), local("\n".join(options))
 
     def same_keys(changed: dict, known: dict) -> None:
         assert changed.keys() == known.keys()

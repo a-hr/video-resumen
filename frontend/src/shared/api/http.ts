@@ -62,6 +62,7 @@ const withBody = <T>(method: "POST" | "PUT", url: string, body: unknown) =>
 
 export const post = <T>(url: string, body?: unknown) => withBody<T>("POST", url, body);
 export const put = <T>(url: string, body: unknown) => withBody<T>("PUT", url, body);
+export const del = <T>(url: string) => request<T>(url, { method: "DELETE" });
 export const enc = encodeURIComponent;
 
 const WAITS_MS = [500, 1000, 2000, 4000];

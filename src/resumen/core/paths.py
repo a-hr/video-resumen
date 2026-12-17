@@ -44,6 +44,12 @@ def absolute(p: str | Path) -> Path:
     return p if p.is_absolute() else ROOT / p
 
 
+def typed(folder: Path | str) -> str:
+    """Una carpeta, tal como se teclea en una orden de la terminal."""
+    full = Path(os.path.abspath(absolute(folder)))  # noqa: PTH100 (sin seguir enlaces: samples/ puede ser uno)
+    return f'"{(full.relative_to(ROOT) if full.is_relative_to(ROOT) else full).as_posix()}"'
+
+
 def file_key(p: Path) -> str:
     """Clave de caché: ruta + mtime + tamaño."""
     st = p.stat()
@@ -57,10 +63,14 @@ RESERVED = {"derived", "fonts", "geo", "models", "music", "render_assets", "uplo
 
 def cache_dir(folder: Path | str) -> Path:
     """Dónde está (o estaría) la caché de una carpeta de fotos, sin crearla."""
-    name = Path(os.path.abspath(absolute(folder))).name  # noqa: PTH100 (resolve() seguiría los enlaces)
-    if name.lower() in RESERVED:
-        raise UserError(f"La carpeta no se puede llamar «{name}» (la app usa ese nombre): cámbiaselo.")
-    return CACHE / name
+    from . import trips  # aquí: ese módulo usa estas rutas
+
+    key = trips.key_of(folder)
+    if key.lower() in RESERVED:
+        raise UserError(f"La carpeta no se puede llamar «{key}» (la app usa ese nombre): cámbiaselo.")
+    if trips.is_taken(key, folder):
+        raise UserError(f"Ya has añadido otro viaje que se guarda como «{key}»: cambia el nombre de la carpeta.")
+    return CACHE / key
 
 
 def folder_cache(folder: Path | str) -> Path:

@@ -36,7 +36,7 @@ function Settings({ folder, project }: { folder: Folder; project: VideoProject }
     );
   }
   if (project.status === "missing") {
-    return <p className="text-sm text-stone-500">Los ajustes aparecen cuando la carpeta está analizada.</p>;
+    return <p className="text-sm text-stone-500">Los ajustes aparecen cuando el viaje está analizado.</p>;
   }
   if (!project.selection) return null;
   if (!config || !settings) return <p className="text-sm text-stone-500">Cargando los ajustes…</p>;

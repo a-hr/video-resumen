@@ -11,6 +11,7 @@ from fastapi import Depends, HTTPException, Query
 
 from resumen.core.errors import UserError
 from resumen.core.paths import cache_dir
+from resumen.core.trips import key_of
 from resumen.photos.folders import ANALYSIS, find_folder, in_cache
 
 from .jobs import FolderBusy, JobManager, JobReporter
@@ -20,22 +21,22 @@ SONG_RE = re.compile(r"local:[^/\\]+|upload:[0-9a-f]{16}")
 jobs = JobManager()
 
 
-def sample_folder(name: str) -> Path:
-    """La carpeta de samples/ que pide la URL, con su nombre tal como está en el disco."""
-    cache_dir(name)  # rechaza los nombres que la app se reserva
+def trip_folder(name: str) -> Path:
+    """La carpeta de fotos del viaje que pide la URL (por su clave), tal como está en el disco."""
     folder = find_folder(name)
     if folder is None:
         raise HTTPException(404, f"No existe la carpeta «{name}»")
+    cache_dir(folder)  # rechaza los nombres que la app se reserva
     return folder
 
 
-def analyzed_folder(folder: Annotated[Path, Depends(sample_folder)]) -> Path:
+def analyzed_folder(folder: Annotated[Path, Depends(trip_folder)]) -> Path:
     if not in_cache(folder, *ANALYSIS):
         raise HTTPException(404, "La carpeta aún no está analizada")
     return folder
 
 
-Folder = Annotated[Path, Depends(sample_folder)]
+Folder = Annotated[Path, Depends(trip_folder)]
 AnalyzedFolder = Annotated[Path, Depends(analyzed_folder)]
 
 
@@ -55,6 +56,6 @@ SongId = Annotated[str, Depends(song_param)]
 def start_job(kind: str, folder: Path, phases: list[tuple[str, float]], work: Callable[[JobReporter], dict]) -> dict:
     """Lanza un trabajo de la carpeta (uno a la vez) y devuelve su primera instantánea."""
     try:
-        return jobs.start(kind, folder.name, phases, work).snapshot()
+        return jobs.start(kind, key_of(folder), phases, work).snapshot()
     except FolderBusy as e:
         raise HTTPException(409, str(e)) from e

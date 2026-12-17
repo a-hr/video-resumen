@@ -7,6 +7,7 @@ from fastapi import APIRouter
 from resumen.album.service import is_built
 from resumen.core.config import load_config
 from resumen.core.locks import folder_lock
+from resumen.core.trips import key_of, name_of
 from resumen.photos.folders import count_photos, in_cache, photo_folders
 
 from ..deps import Folder, jobs, start_job
@@ -35,10 +36,12 @@ def get_config() -> dict:
 def get_folders() -> list[dict]:
     out = []
     for p in photo_folders():
-        job = jobs.running_for(p.name)
+        key = key_of(p)
+        job = jobs.running_for(key)
         out.append(
             {
-                "name": p.name,
+                "name": key,  # el de las URL; el que se enseña es `title`
+                "title": name_of(p),
                 "photos": count_photos(p),
                 "analyzed": in_cache(p, "selection.json"),
                 "has_album": is_built(p),
@@ -57,6 +60,6 @@ def analyze_folder(folder: Folder) -> dict:
         analyze_photos(folder, rep)
         with rep.phase("Selección"), folder_lock(folder):
             run_select(folder, None, rep)
-        return {"folder": folder.name}
+        return {"folder": key_of(folder)}
 
     return start_job("analyze", folder, [("Ingesta", 0.45), ("Análisis", 0.5), ("Selección", 0.05)], work)

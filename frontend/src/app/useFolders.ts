@@ -8,7 +8,7 @@ const WORKING_MS = 3000; // con trabajos en marcha, la lista se pone al día sol
 /** `waiting`: la API aún no contesta y se sigue intentando. */
 export type FoldersStatus = "loading" | "waiting" | "error" | "ready";
 
-/** Las carpetas de samples/. Una vez cargadas, un fallo al refrescar no las borra: va a `onError`. */
+/** Los viajes: sus carpetas de fotos. Una vez cargadas, un fallo al refrescar no las borra: va a `onError`. */
 export function useFolders(onError: (msg: string) => void) {
   const [folders, setFolders] = useState<Folder[] | null>(null);
   const [waiting, setWaiting] = useState(false);

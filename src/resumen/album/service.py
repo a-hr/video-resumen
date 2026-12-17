@@ -13,6 +13,7 @@ from resumen.core.errors import UserError
 from resumen.core.jsonio import read_json
 from resumen.core.paths import folder_cache
 from resumen.core.progress import Reporter
+from resumen.core.trips import given_name
 from resumen.photos.folders import in_cache
 
 from .edits import (
@@ -55,13 +56,16 @@ def rebuild(folder: Path | str, rep: Reporter | None = None, story: bool = True,
 
 def refresh_old(folder: Path | str) -> None:
     """Rehace, con sus ediciones, el libro al que le falta lo que necesita la web (es de una versión
-    anterior) o que cuenta con fotos que ya no están (se quitaron de la carpeta y se volvió a analizar)."""
+    anterior), que cuenta con fotos que ya no están (se quitaron de la carpeta y se volvió a analizar) o
+    que lleva otro nombre del viaje."""
     fc = folder_cache(folder)
     story, album = read_json(fc / "story.json"), read_json(fc / "album.json")
     photos = {a["id"] for a in read_json(fc / "assets.json")["assets"]}
     gone = any(it["id"] not in photos for it in story["items"])
     maps = [e for s in album["spreads"] for e in s["elements"] if e["type"] == "map"]
-    if gone or "manual" not in story or "name" not in album["style"] or any("base" not in e for e in maps):
+    name = given_name(folder)
+    renamed = name is not None and story["trip"].get("auto_title") != name
+    if gone or renamed or "manual" not in story or "name" not in album["style"] or any("base" not in e for e in maps):
         rebuild(folder)
 
 

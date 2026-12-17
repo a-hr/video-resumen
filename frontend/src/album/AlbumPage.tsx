@@ -19,7 +19,7 @@ import { useUndoKeys } from "./useUndoKeys";
 
 type View = "photos" | "book";
 
-/** Página «Álbum» de una carpeta: crearlo y, cuando lo hay, elegir fotos y editar la maqueta. */
+/** Página «Álbum» de un viaje: crearlo y, cuando lo hay, elegir fotos y editar la maqueta. */
 export function AlbumPage({
   folder,
   onChanged,
@@ -48,13 +48,12 @@ export function AlbumPage({
   if (album.missing) {
     return (
       <EmptyCard
-        title="Esta carpeta aún no tiene álbum"
+        title="Este viaje aún no tiene álbum"
         action={<Button onClick={() => void album.build()}>Crear álbum</Button>}
       >
         Se eligen las mejores fotos, se ordenan por ciudades y barrios y se maqueta un libro de 30 × 30 cm.
         Después puedes cambiar las fotos, los encuadres, la composición y los textos.
-        {!folder.analyzed &&
-          " La primera vez hay que analizar las fotos: unos minutos con una carpeta grande."}
+        {!folder.analyzed && " La primera vez hay que analizar las fotos: unos minutos si son muchas."}
       </EmptyCard>
     );
   }

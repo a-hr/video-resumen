@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import FileResponse
 
@@ -10,6 +12,7 @@ from resumen.core.jsonio import read_json
 from resumen.core.locks import folder_lock
 from resumen.core.paths import folder_cache
 from resumen.core.progress import Reporter
+from resumen.core.trips import key_of
 
 from ..deps import AnalyzedFolder, Folder, start_job
 from ..payloads import selection_payload, timeline_payload, timeline_summary
@@ -72,7 +75,7 @@ def render_video(folder: AnalyzedFolder, settings: Settings) -> dict:
         out = run_render(folder, rep, timeline=timeline)
         info = probe_output(out)["format"]
         return {
-            "video": f"/api/folders/{folder.name}/videos/{out.name}",
+            "video": f"/api/folders/{quote(key_of(folder), safe='')}/videos/{quote(out.name)}",
             "filename": out.name,
             "duration": float(info["duration"]),
             "size": int(info["size"]),

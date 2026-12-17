@@ -21,6 +21,7 @@ from resumen.core.config import load_config
 from resumen.core.jsonio import read_json
 from resumen.core.locks import folder_lock
 from resumen.core.paths import folder_cache
+from resumen.core.trips import key_of
 from resumen.photos.folders import ANALYSIS, in_cache
 
 from ..album_payloads import album_state, web_photo
@@ -53,7 +54,7 @@ Book = Annotated[Path, Depends(built_album)]
 
 def idle_album(folder: Book) -> Path:
     """Mientras se rehace entero, una edición partiría de un libro que va a cambiar."""
-    if (job := jobs.running_for(folder.name)) and job.kind in ("analyze", "album"):
+    if (job := jobs.running_for(key_of(folder))) and job.kind in ("analyze", "album"):
         raise HTTPException(409, "Espera a que termine el trabajo en marcha")
     return folder
 
@@ -87,7 +88,7 @@ def build_album(folder: Folder) -> dict:
             analyze_photos(folder, rep)
         with rep.phase("Álbum"), folder_lock(folder):
             service.rebuild(folder, rep)
-        return {"folder": folder.name}
+        return {"folder": key_of(folder)}
 
     phases = [("Álbum", 1.0)] if analyzed else [("Ingesta", 0.4), ("Análisis", 0.45), ("Álbum", 0.15)]
     return start_job("album", folder, phases, work)
@@ -154,7 +155,7 @@ def export_album(folder: Book, body: ExportBody) -> dict:
             service.refresh_old(folder)
         with rep.phase("PDF"):
             doc = run_render(folder, rep, wrap=body.wrap, spine=body.spine_mm if body.wrap else None)
-        return {"folder": folder.name, "files": doc["files"]}
+        return {"folder": key_of(folder), "files": doc["files"]}
 
     return start_job("pdf", folder, [("PDF", 1.0)], work)
 
