@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.ttf binary
+*.png binary
+*.jpg binary
+uv.lock linguist-generated
+frontend/package-lock.json linguist-generated
+docs/*.schema.json linguist-generated

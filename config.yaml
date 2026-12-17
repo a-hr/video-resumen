@@ -1,0 +1,606 @@
+# Configuración de toda la app: lo ajustable vive aquí, no en el código.
+# Para cambiar algo solo en tu equipo, ponlo en config.local.yaml (ver config.local.example.yaml).
+
+tools:                   # auto: ffmpeg-full de Homebrew si está; si no, el del PATH. O la ruta al programa
+  ffmpeg: auto
+  ffprobe: auto
+  exiftool: auto
+
+ingest:
+  thumb_size: 512        # lado largo de la miniatura
+  work_size: 2560        # lado largo de la versión de trabajo
+  jpeg_quality: 90
+  workers: 8             # procesos a la vez (como mucho, los núcleos del equipo)
+  apps: [instagram, whatsapp, snapchat, telegram, tiktok, screenshot]   # en «Software» del EXIF: no es una foto de cámara
+
+analysis:
+  device: auto           # auto (cuda, mps o cpu: lo que haya) | cuda | mps | cpu
+  clip_model: ViT-B-32-quickgelu
+  clip_pretrained: openai
+  batch_size: 32
+  laion_aesthetic: true  # cabeza lineal LAION sobre CLIP ViT-B/32 (si no se puede descargar, solo zero-shot)
+  face_score_threshold: 0.75
+  motion_fps: 10
+  motion_workers: 6      # clips a la vez
+
+faces:
+  min_area: 0.0004       # caras con menos de esta fracción de la foto: gente del fondo, no cuentan
+
+# Prompts zero-shot de CLIP (cambiarlos no obliga a recalcular embeddings)
+prompts:
+  photo:
+    - a travel photo of a landscape
+    - a photo of people outdoors
+    - a selfie of friends
+    - a photo of a city street
+    - a photo of a building or monument
+    - a photo of the sea and the coast
+    - a photo of food on a table
+    - a photo of a beach
+    - a photo taken at night
+    - a photo of a group of friends
+    - a photo of nature and trees
+    - a photo of a boat
+  junk:
+    - a screenshot of a phone app
+    - a screenshot of a website
+    - a screenshot of a chat conversation
+    - a photo of a printed document
+    - a photo of a receipt
+    - a photo of a restaurant menu
+    - a photo of a ticket or boarding pass
+    - a photo of an information sign with text
+    - a photo of a poster with text
+    - a photo of a map
+    - a photo of a QR code
+    - a meme with text
+  accidental:            # fotos hechas sin querer (solo cuentan si no hay ninguna cara)
+    - a photo taken by accident
+    - a blurry close-up of skin
+    - a close-up of an arm
+    - a photo of a shoulder
+    - an accidental photo of the floor
+    - a photo with no clear subject
+    - a pocket photo taken by mistake
+  aesthetic_positive:
+    - a beautiful photo
+    - a stunning travel photograph
+    - a professional photo with great composition
+    - a breathtaking view
+    - a happy photo of smiling people
+    - a vibrant photo with beautiful light
+  aesthetic_negative:
+    - a blurry photo
+    - a boring photo
+    - an ugly photo
+    - a badly composed photo
+    - an accidental photo of the ground
+    - a dull photo with bad lighting
+  scene:                 # etiquetas para elegir apertura y cierre
+    landscape: a wide scenic landscape view
+    sea: a view of the sea and the coast
+    sunset: a sunset sky
+    city: a view of a city
+    group: a group photo of friends posing together
+    selfie: a selfie
+    portrait: a portrait of one person
+    food: a photo of food
+    detail: a close-up photo of an object
+    night: a photo at night
+
+filters:
+  blur:                  # sobre la métrica de re-blur de Crété (0 nítida, 1 borrosa)
+    percentile: 10       # candidata si está en el 10 % más borroso de la carpeta…
+    min_excess: 0.10     # …y además supera la mediana de la carpeta en este margen
+  exposure:
+    dark_brightness: 0.10
+    dark_fraction: 0.70
+    bright_fraction: 0.40
+    bright_brightness: 0.88
+  junk:
+    clip_threshold: 0.60     # descartar si CLIP lo ve como captura/documento con esta probabilidad
+    combined_clip: 0.30      # …o con esta, si además las heurísticas lo apoyan
+    heuristic_threshold: 0.5
+    face_area_veto: 0.008    # con una cara de este tamaño (fracción del área), CLIP solo no descarta
+    heuristics: {no_camera: 0.4, png: 0.3, screen_ratio: 0.2, from_app: 0.3, undated: 0.1}   # cuánto suma cada señal
+  accidental_threshold: 0.9  # foto accidental (CLIP) y sin caras
+  exclude_undated: true      # fotos sin fecha EXIF fiable: fuera, salvo fijadas
+
+dedup:
+  time_window_s: 30      # dentro de esta ventana se usan los umbrales «cercanos»
+  cos_near: 0.88
+  phash_near: 14
+  cos_strict: 0.965      # fuera de la ventana hace falta un parecido casi total
+  phash_strict: 6
+
+scoring:
+  scorer: heuristic_clip
+  weights:
+    aesthetic: 0.40
+    technical: 0.25
+    people: 0.25
+    motion: 0.10
+  laion_share: 0.5       # estética: parte de LAION; el resto, los prompts de CLIP
+  technical: {sharpness: 0.6, exposure: 0.3, resolution: 0.1, full_megapixels: 8}
+  exposure: {ideal_brightness: 0.47, brightness_range: 0.35}   # 0 puntos a esa distancia del brillo ideal
+  people: {any: 0.5, count: 0.2, size: 0.3, full_face_side: 0.3}   # por haber caras, por cuántas (hasta 5) y por tamaño
+  motion_ref: 0.004      # movimiento residual (flujo sin cámara) que cuenta como «mucho movimiento»
+
+selection:
+  default_n: 24
+  moment_gap_minutes: 45
+  moment_gps_km: 1.5
+  moment_gps_min_gap_minutes: 10
+  day_start_hour: 4
+  allocation_power: 0.6   # reparto ∝ candidatas^power (1 = proporcional estricto)
+  mmr_lambda: 0.65      # 1 = solo puntuación, 0 = solo variedad
+  mmr_sim_floor: 0.7    # coseno CLIP por debajo del cual dos fotos cuentan como distintas
+  adjacent_max_cos: 0.86  # coseno CLIP máximo entre dos planos seguidos
+  redundant_cos: 0.88    # no elegir una foto tan parecida a otra ya elegida (salvo para llegar a N)
+  near_dup_cos: 0.94     # ni siquiera para llegar a N
+  weak_score_ratio: 0.5  # ni una con menos de la mitad de la puntuación mediana (salvo 1 por momento)
+  opener_scenes: [landscape, sea, sunset, city]   # apertura y cierre: cada plantilla puede cambiarlos
+  opener_faces: avoid    # avoid: sin caras protagonistas | prefer: con ellas
+  closer_scenes: [group, selfie, sunset]
+  opener_min_prob: 0.35  # probabilidad mínima de paisaje/mar/atardecer para abrir
+  closer_min_prob: 0.35  # probabilidad mínima de grupo/atardecer para cerrar
+  closer_last_fraction: 0.33  # el cierre sale del último tercio del viaje (si hay candidata)
+
+music:
+  sample_rate: 22050
+  min_duration_s: 15         # más corta: se rechaza
+  max_duration_s: 480        # más larga: se recorta al guardarla
+  reject_above_s: 1800       # más de 30 min: se rechaza (no es una canción)
+  max_upload_mb: 80
+  intro_energy: 0.45         # energía (0–1) a partir de la cual termina la intro
+  intro_sustain_s: 2.0
+  fade_out_s: 2.0
+  fade_in_s: 0.15            # evita el clic al empezar a mitad de canción
+  full_song_max_s: 180
+
+output:
+  fps: 30
+  formats:
+    vertical: {width: 1080, height: 1920}
+    horizontal: {width: 1920, height: 1080}
+  durations: [30, 60, 90, full]
+
+timeline:
+  min_duration_s: 5          # vídeos más cortos no dan para un título y cuatro fotos
+  max_shot_s: 6.0            # tope de un plano, ni alargándolo por falta de fotos
+  max_stretch: 2.5           # cuánto se alargan como mucho; si no basta, se acorta el vídeo
+  off_bar_cost: 0.15         # preferencia por cortar en el primer tiempo del compás (segundos de desvío)
+  min_visible: 0.6           # llenar el cuadro si así se ve al menos esto de la foto; si no, entera sobre fondo
+  alternate_zoom: 0.75       # probabilidad de pasar de acercar a alejar (o al revés) en cada plano
+  crossfade_s: [0.25, 0.9]   # duración mínima y máxima de un fundido…
+  crossfade_max_share: 0.4   # …y qué parte puede ocupar del plano más corto
+  fade_in_s: 0.4             # fundido desde negro
+
+live:
+  min_motion: 0.0005         # por debajo, mejor la foto fija con Ken Burns
+  min_speed: 0.7             # si el clip es corto, se ralentiza hasta este factor
+  end_margin_s: 0.05
+
+# Plantillas: todo lo que cambia el montaje según el tipo de vídeo
+templates:
+  vacaciones:
+    label: Vacaciones
+    beats_options: [2, 4, 6, 8]
+    shot_seconds: [1.5, 3.2]   # duración objetivo en la parte más intensa / más tranquila
+    min_shot_s: 0.8
+    max_shot_s: 4.5
+    title: auto                # lugar y fechas a partir del GPS y el EXIF
+    title_beats: 4
+    outro: null
+    kenburns_zoom: [1.0, 1.08]
+    fonts: {title: assets/fonts/Montserrat-Bold.ttf, subtitle: assets/fonts/Montserrat-SemiBold.ttf}
+    subtitle_upper: true
+    transitions:
+      crossfade_beats: 0       # solo cortes secos
+      at_moment_change: false
+      every_n: 0
+    selection:                 # apertura: paisaje sin caras protagonistas; cierre: grupo o atardecer
+      opener_scenes: [landscape, sea, sunset, city]
+      opener_faces: avoid
+      closer_scenes: [group, selfie, sunset]
+  felicitacion:
+    label: Felicitación
+    beats_options: [4, 8, 12]
+    shot_seconds: [2.5, 4.0]
+    min_shot_s: 1.5
+    max_shot_s: 5.5
+    title: "¡Feliz cumpleaños, {nombre}!"
+    title_beats: 4
+    outro: "¡Muchas felicidades!"
+    kenburns_zoom: [1.0, 1.06]
+    fonts: {title: assets/fonts/Pacifico-Regular.ttf, subtitle: assets/fonts/Montserrat-SemiBold.ttf}
+    subtitle_upper: false
+    transitions:
+      crossfade_beats: 1       # fundido de un beat, centrado en el corte
+      at_moment_change: true
+      every_n: 5
+    selection:                 # aquí la protagonista es la gente
+      opener_scenes: [portrait, group, selfie]
+      opener_faces: prefer
+      closer_scenes: [group, selfie]
+    weights: {aesthetic: 0.30, technical: 0.20, people: 0.40, motion: 0.10}
+
+# Nombres de lugar de GeoNames (en inglés) → como se dicen en español, para el título
+place_aliases:
+  Lisbon: Lisboa
+  Naples: Nápoles
+  Rome: Roma
+  Florence: Florencia
+  Venice: Venecia
+  Milan: Milán
+  Turin: Turín
+  Genoa: Génova
+  London: Londres
+  Paris: París
+  Brussels: Bruselas
+  Geneva: Ginebra
+  Munich: Múnich
+  Athens: Atenas
+  Moscow: Moscú
+  Copenhagen: Copenhague
+  Stockholm: Estocolmo
+  Prague: Praga
+  Vienna: Viena
+  Warsaw: Varsovia
+  Porto: Oporto
+  New York City: Nueva York
+  Vatican City: Vaticano
+  Latium: Lacio
+  Tuscany: Toscana
+  Lombardy: Lombardía
+  Piedmont: Piamonte
+  Sicily: Sicilia
+  Sardinia: Cerdeña
+  # También vale para monumentos que GeoNames solo da en otro idioma: añade los de tus viajes en config.local.yaml
+
+render:
+  workers: 10                # segmentos en paralelo (todos los núcleos)
+  prescale: 3                # preescalado antes de zoompan (evita tirones; ×3 ≈ 0,15 px de ruido)
+  intermediate_crf: 10       # segmentos intermedios casi sin pérdida
+  crf: 17                    # calidad final H.264
+  preset: veryfast           # el montaje va limitado por x264: veryfast + crf 17 ≈ faster + crf 18
+  audio_bitrate: 192k
+  text:                      # medidas en partes del ancho o del alto del vídeo
+    center_y: {center: 0.46, upper: 0.20, lower: 0.76}   # altura del centro del bloque en cada posición
+    title_width: 0.86        # ancho máximo del título…
+    subtitle_width: 0.8      # …y del subtítulo
+    max_size: [0.13, 0.15]   # tamaño máximo del título, respecto al ancho y al alto
+    two_lines_below: 0.075   # si en una línea queda más pequeño que esto (del ancho), se parte en dos
+    scrim: 0.42              # opacidad del velo de detrás
+    fade_in_s: 0.6
+    fade_out_s: 0.45
+  blur_pad_margin: 0.94      # la foto encima ocupa este tanto del lado que manda
+
+api:
+  port: 8000                 # la web y la API, siempre en 127.0.0.1 (`resumen serve`)
+  web_port: 5173             # la web en desarrollo (`resumen serve --dev`)
+  dev_local_music: true      # ofrecer también las canciones de music/, no solo las subidas
+  events_interval_s: 0.3     # cada cuánto se mira si hay progreso que contar a la web
+  frame_threads: 6           # fotogramas de una Live Photo que se extraen a la vez para elegir
+
+doctor:
+  min_free_gb: 4             # espacio libre a partir del cual `resumen doctor` deja de avisar
+
+# ---------------------------------------------------------------------------
+# Álbum impreso: funcionalidad aparte del vídeo (comparte ingesta, análisis y caché)
+album:
+  geo:                         # nomenclátor offline de barrios y monumentos (GeoNames, CC BY 4.0)
+    source: https://download.geonames.org/export/dump
+    max_download_mb: 100       # países enormes: sin barrios, solo las ciudades de reverse_geocoder
+    margin_km: 20              # se guarda solo lo que cae cerca de las fotos (+ este margen)
+    neighborhood_km: 0.7       # zona (barrio o núcleo pequeño) más cercana, como mucho a esto
+    big_city_population: 100000  # las ciudades grandes no cuentan como zona (su punto es el centro)
+    town_km: 4.0               # población más cercana (si no hay zona)
+    landmark_km: 0.3           # monumento, playa, mirador… a esta distancia de la foto
+    rough_penalty_km: 0.8      # entradas con coordenadas redondeadas al minuto: cuentan más lejos
+    city_match_km: 10          # para reconocer la ciudad de reverse_geocoder en GeoNames
+    spanish_min_population: 50000  # poblaciones en español si son grandes (Florencia, Venecia)…
+    spanish_min_fame: 4        # …o conocidas (Mantua); nunca si solo añaden palabras («Ciudad de Siena»)
+    chapter_city_km: 8         # capítulo con una ciudad grande a esta distancia: se llama como ella
+    landmark_title_fame: 10    # monumento famoso (nº de nombres alternativos en GeoNames)…
+    landmark_title_share: 0.3  # …junto al que se hizo esta parte de la escena: la titula (Coliseo)
+    landmark_at_share: 0.6     # cualquier monumento con esta parte de la escena también (Galería Uffizi)
+    landmark_often_share: 0.4  # y uno menor con esta, si no hay barrio ni pueblo que decir
+    city_majority: 0.5         # ciudad de un tramo: la de al menos esta parte de sus fotos; si no, la región
+  structure:
+    day_start_hour: 4
+    trip_gap_days: 3           # bloque separado del grueso por más días…
+    outlier_max_fraction: 0.05 # …y con menos de este tanto de las fotos: fuera del viaje
+    gps_fill_minutes: 120      # sin GPS: se toma el de la foto más cercana en el tiempo
+    chapter_merge_km: 15       # a menos de esto es el mismo destino (Oporto + Gaia)
+    min_chapter_photos: 12     # candidatas mínimas para capítulo propio; si no, escena del vecino
+    excursion_km: 60           # tramo pequeño a menos de esto del destino: excursión; más lejos: en ruta
+    scene_gap_minutes: 60      # hueco que corta una escena
+    scene_km: 0.5              # alejarse esto del centro de la escena…
+    scene_move_minutes: 10     # …con al menos este hueco, también la corta
+    min_scene_photos: 3        # escenas más pequeñas se funden con la vecina
+    subsections_min_photos: 30 # capítulos con al menos estas candidatas muestran barrios
+  pages:
+    auto: true                 # nº de páginas según el volumen de fotos
+    per_sqrt_candidate: 2.4    # páginas ≈ factor × √candidatas (600 candidatas → ~60)
+    min: 24
+    max: 80
+    default: 40                # si auto es false
+    photos_per_page: 2.2       # densidad media (la maqueta decide pliego a pliego)
+    dense_photos_per_page: 3.5 # selección a mano: con más fotos que esto por página, el capítulo gana un pliego
+    front_spreads: 1           # pliego de inicio del viaje (mapa general | portada): 1 o 0
+    min_chapter_spreads: 2     # apertura (título + mapa | foto a sangre) + al menos un pliego
+    chapter_power: 0.7         # reparto de pliegos ∝ candidatas^power
+    scene_power: 0.6           # reparto de fotos entre escenas ∝ candidatas^power
+    reserve_ratio: 0.5         # reservas por escena (la maqueta puede tomar más o menos)
+  curation:
+    mmr_lambda: 0.6            # 1 = solo puntuación, 0 = solo variedad
+    variety_bonus: 0.08        # bonificación a un tipo de plano que la escena aún no tiene
+    people_min_score: 0.6      # plano «de gente»: caras que pesan al menos esto…
+    people_min_prob: 0.5       # …o grupo, selfie o retrato con esta probabilidad
+    detail_min_prob: 0.4       # plano «de detalle»: comida u objeto con esta probabilidad
+    hero_scenes: [landscape, sea, sunset, city]
+    hero_min_prob: 0.30
+    hero_min_megapixels: 10    # para ir a sangre en 30×30 cm hace falta resolución
+    hero_weights: {scene: 0.6, people: 0.5, resolution: 0.5}  # cuánto baja su nota si falta paisaje, si sale gente o si faltan píxeles
+    sequence_motion: 0.004     # Live con este movimiento residual: candidata a secuencia
+  features:
+    workers: 8
+    live_workers: 6            # clips de Live Photo a la vez
+    live_frames_fps: 10        # fotogramas por segundo al buscar el más nítido de un Live
+    live_frames_size: 480      # lado largo al decodificarlos
+    sequence_frames: 4
+    strip_frames: 12           # fotogramas que se ofrecen en la web para elegir
+  # --- Maquetación ------------------------------------------------------------------
+  format: square30             # formato por defecto (ver formats)
+  formats:                     # tamaño de página a corte, en mm (de momento solo cuadrados: la
+    square30: {width_mm: 300, height_mm: 300}   # retícula 12×12 da módulos cuadrados y huecos 3:4 y 4:3;
+    square20: {width_mm: 200, height_mm: 200}   # en A4 apaisado no habría huecos verticales)
+  print:
+    bleed_mm: 3                # sangrado alrededor de cada página
+    safe_mm: 12                # textos y caras, al menos a esto del corte
+    fold_mm: 10                # zona del pliegue a cada lado del lomo: sin caras ni textos
+    dpi_target: 300
+    dpi_min: 200               # por debajo, aviso de imprenta
+  grid:                        # retícula modular (medidas para 300 mm; se escalan con el formato)
+    columns: 12
+    rows: 12
+    gutter_mm: 5               # la única medianil entre fotos
+    margin_top_mm: 18
+    margin_bottom_mm: 24       # algo mayor: ahí van los pies
+    margin_outer_mm: 18
+    margin_inner_mm: 22        # lejos del pliegue
+  style:
+    paper: "#ffffff"
+    ink: "#23211e"
+    muted: "#8a847a"
+    fonts:                     # rutas relativas al proyecto (OFL)
+      serif: "assets/fonts/CormorantGaramond[wght].ttf"
+      serif_italic: "assets/fonts/CormorantGaramond-Italic[wght].ttf"
+      sans: assets/fonts/Montserrat-Medium.ttf
+      sans_bold: assets/fonts/Montserrat-SemiBold.ttf
+    sizes_pt:                  # para 300 mm; se escalan con el formato
+      title: 54
+      title_dates: 11
+      chapter_number: 12
+      chapter_title: 46
+      chapter_dates: 10
+      scene: 7.5
+      caption: 7
+      colophon: 8.5
+      map_label: 8
+      map_label_small: 6.5
+      title_route: 17          # ruta en la página de título; título del colofón (serif cursiva)
+      chapter_places: 15       # región / excursiones en la apertura de capítulo (serif cursiva)
+      summary: 9               # «7 DÍAS · 4 DESTINOS · 412 KM» bajo el mapa general
+      map_destination: 15      # destinos en el mapa general (serif)
+    captions: page             # none | page (una línea discreta al pie de cada página)
+  default_style: clasico
+  styles:                      # cada estilo retoca style, grid, layout, paginate, maps, texts o render
+    clasico:                   # la base, tal cual
+      label: Clásico
+      hint: Títulos con serifa y fotos a página completa
+    minimal:
+      label: Minimal
+      hint: Letra sencilla, fotos enteras y más blanco
+      style:
+        ink: "#1a1a1a"
+        muted: "#8f8f8f"
+        sizes_pt: {title: 30, chapter_title: 28, title_dates: 10, chapter_dates: 9, title_route: 9, chapter_places: 9,
+                   chapter_number: 9, scene: 8, summary: 8.5, map_destination: 9}
+        text:                  # claves de texts.STYLE_DEFAULTS
+          title: {font: sans_bold, weight: null, tracking: -0.015, line_height: 1.15}
+          title_dates: {case: none, tracking: 0.01, color: muted}
+          title_route: {font: sans, weight: null, line_height: 1.45}
+          chapter_title: {font: sans_bold, weight: null, tracking: -0.015, line_height: 1.15}
+          chapter_dates: {case: none, tracking: 0.01, color: muted}
+          chapter_places: {font: sans, weight: null, line_height: 1.45}
+          scene: {font: sans_bold, case: none, tracking: 0}
+          summary: {case: none, tracking: 0.01, color: muted}
+          map_destination: {font: sans_bold, weight: null}
+      grid: {margin_top_mm: 24, margin_bottom_mm: 30, margin_outer_mm: 24, margin_inner_mm: 28}
+      maps:
+        land_fill: "#f4f4f4"
+        land_stroke: "#dcdcdc"
+        city: {bleed: false, ground: "#f1f1f0", water: "#dde2e5", green: "#e6e9e3"}
+      paginate: {w_bleed: 1.5}   # interiores: fotos a sangre, solo si no hay nada mejor
+      layout: {mat_bias: -2.0}   # negativo: portada y aperturas, enteras y con margen
+      render: {cover: {title_pt: 26, photo_width: 0.5, photo_top: 0.2}}
+  layout:
+    mat_bias: 0.6              # portada, aperturas, cierre: a sangre salvo que el recorte cueste más que esto
+    dpi_weight: 1.0            # coste de bajar de dpi_target a dpi_min (cuadrático)
+    dpi_below_min: 20.0        # y por debajo de dpi_min, por cada 100 % que falte
+    max_zoom: 4.0              # encuadre a mano: como mucho, ampliar la foto esto
+    same_shape: 1.25           # dos fotos valen para el mismo hueco si sus aspectos difieren menos que esto (×)
+    alternatives: 12           # «otra maqueta»: cuántas se ofrecen por pliego
+    panorama_min_aspect: 2.0   # un capítulo con una sola foto de cuerpo solo le da un pliego si es así de apaisada
+    value_score: 0.6           # importancia de una foto en su capítulo: esto, su puntuación; el resto, el orden de elección en su escena
+  render:                      # PDF de imprenta
+    workers: 4                 # procesos a la vez (un HEIC de 48 MP abierto ocupa ≈150 MB)
+    jpeg_quality: 92
+    jpeg_subsampling: 0        # 0 = 4:4:4 (color completo), 2 = 4:2:0 (≈25 % menos peso)
+    sharpen: {radius: 0.8, percent: 60, threshold: 2}   # enfoque de salida tras reducir; percent 0 = sin él
+    spreads_dpi: 110           # pliegos en JPG (`--jpg`), para ver o compartir
+    spreads_quality: 88
+    cover:
+      wrap: false              # true: contracubierta + lomo + cubierta en una sola pieza
+      spine_mm: null           # ancho del lomo que diga la imprenta; null = estimarlo con lo de abajo
+      sheet_mm: 0.25           # grosor de una hoja (2 páginas)
+      boards_mm: 4.0           # las dos tapas
+      spine_text_min_mm: 7     # lomos más finos van sin título
+      spine_pt: 16
+      photo_width: 0.62        # foto enmarcada por el papel: parte del ancho de la página…
+      photo_top: 0.15          # …y a esta altura
+      title_pt: 44             # a 300 mm; se escala con el formato
+      gap_mm: 4
+  texts:
+    min_legible_pt: 6.0        # formatos pequeños: ningún texto baja de esto
+    prefer_fewer_lines: 0.8    # encoger para seguir en una línea mientras se conserve esta parte del tamaño partido
+    short_word_penalty: 0.35   # línea que acaba en «de», «la», «di»… cuenta como esto más larga
+    gaps_mm:                   # última línea base → altura de mayúsculas del bloque siguiente (mm a 300 mm)
+      title_dates: 9.0
+      dates_route: 4.5
+      number_title: 5.5
+      chapter_dates: 6.5
+      dates_places: 3.5
+      colophon: 5.0
+    valign: {title: middle, opening: top, front: top, colophon: bottom}
+    caption_max_places: 3      # lugares por pie, como mucho
+    caption_max_width: 0.62    # parte de la franja que puede ocupar un pie (antes se quitan lugares)
+    caption_max_place_chars: 32  # nombres más largos son descripciones de GeoNames: se usa la zona
+    caption_day_hours: 12      # franja de más de esto entre días distintos: «5–6 may»
+    colophon_center_min: 0.5   # colofón centrado si su columna ocupa esto de la caja; si no, al exterior
+    stack_shrink: [1.0, 0.92, 0.85, 0.78, 0.72, 0.66, 0.6]   # escalas a probar si los textos no caben en su columna
+    credits: ["Mapas: GeoNames (CC BY 4.0)"]
+  maps:                        # mm a 300 mm; se escalan con el formato
+    margin_mm: 4.0             # aire entre el dibujo y el borde de la caja…
+    margin_frac: 0.08          # …más esta parte del lado corto
+    min_span_km: 0.6           # escala máxima: paradas a 100 m no se dibujan en extremos opuestos
+    same_place_km: 0.05        # paradas más cerca que esto son el mismo punto
+    point_r_mm: 0.8
+    emphasis_r_mm: 1.3         # destinos en el mapa general
+    minor_r_mm: 0.5            # parada sin nombre (escena genérica)
+    line_gap_mm: 1.2           # la ruta se para a esto de cada punto
+    curve: 0.1                 # curvatura de cada tramo (flecha / longitud); 0 = recto
+    curve_samples: 24
+    label_gap_mm: 1.4          # punto → etiqueta
+    label_pad_mm: 0.7          # separación mínima de una etiqueta a otros puntos y etiquetas
+    label_clear_mm: 2.5        # separación deseable; más cerca se penaliza…
+    crowd_cost: 0.5            # …con este coste por vecino
+    route_cost_mm: 0.5         # coste por mm de ruta tapado por una etiqueta
+    shrink: [1.0, 0.86, 0.74, 0.62]   # escalas de dibujo a probar si las etiquetas no caben
+    emphasis_style: map_destination
+    small_labels_from: 7       # mapa de capítulo con más paradas: map_label_small
+    min_stops: 2               # lugares con nombre para que el capítulo tenga mapa
+    chapter_route: auto        # true | false | auto (unir solo si la ruta no se cruza)
+    stroke: muted              # color de la ruta (clave de estilo o hex)
+    fill: ink                  # color de los puntos
+    stroke_mm: 0.35
+    dash_mm: [1.2, 1.0]
+    coast: true                # costa en el mapa general (Natural Earth 1:10 M, dominio público)
+    coast_source: https://naciscdn.org/naturalearth/10m/physical   # una sola descarga de 3,6 MB
+    coast_max_mm_per_km: 2.5   # viajes en un solo sitio: la costa se vería burda y no se dibuja
+    land_fill: "#f3f0ea"
+    land_stroke: "#d9d3c7"
+    land_stroke_mm: 0.15
+    coast_detail_mm: 0.08      # simplificación de la línea de costa
+    coast_min_area_mm2: 0.15   # islas menores no se dibujan
+    coast_max_cover: 0.97      # con más tierra que esto a la vista, no hay mar que enseñar
+    city_keep: 40              # planos de ciudad guardados por carpeta (deshacer no los recalcula)
+    city_retry_s: 600          # sin red: no reintentar la descarga de planos en este rato
+    city:                      # plano detrás de la ruta en los mapas de una ciudad (OpenStreetMap)
+      enabled: true            # false: solo los puntos y la ruta; no se descarga nada
+      source: https://tiles.openfreemap.org/planet   # se piden solo los cuadros de la zona, una vez
+      credit: "Planos: © OpenStreetMap, OpenMapTiles, OpenFreeMap"   # en el colofón; la licencia lo exige
+      bleed: true              # de lado a lado de la página y hasta su borde; false: dentro de los márgenes
+      ground: "#f0ebe2"
+      water: "#d6e0e2"
+      green: "#e1e5d3"
+      road: "#ffffff"
+      marks: {point_r_mm: 1.15, minor_r_mm: 0.7, stroke_mm: 0.5, dash_mm: [1.5, 1.2], stroke: ink}   # sobre el plano
+      halo_mm: 0.35            # cerco del color del suelo alrededor de los rótulos
+      zoom_mm_per_km: {14: 30, 13: 14, 12: 7, 11: 3.5, 10: 1.5}   # nivel de detalle: mm por km mínimos
+      max_tiles: 40            # si hicieran falta más cuadros, sin plano
+      road_m: {path: 2.2, minor: 5, tertiary: 8, secondary: 10, primary: 13, motorway: 16, river: 12}   # ancho real
+      min_road_mm: 0.12        # más finas no las saca bien una imprenta
+      max_road_mm: 1.8
+      paths_from_mm_per_km: 60 # más lejos que esto, sin caminos ni callejones: solo harían ruido
+      hide: []                 # path, minor, tertiary, secondary, primary, motorway, green, water, river
+      detail_mm: 0.04          # simplificación de las líneas
+      min_area_mm2: 0.2        # manchas menores no se dibujan
+  crop:
+    # Caras importantes (las únicas que mandan en el recorte)
+    face_min_area: 0.0012      # fracción del área de la foto (~3,5 % del lado); menos = fondo
+    face_rel_area: 0.12        # y al menos esta fracción del área de la cara mayor
+    face_min_score: 0.0        # confianza mínima del detector (YuNet ya filtra a 0,75)
+    face_edge_gap: 0.01        # una cara a menos de esto del borde de la foto lo «toca»…
+    face_edge_area: 0.006      # …y entonces solo cuenta si llega a esta área (~8 % del lado)
+    # Aire alrededor de cada cara, en fracción de su lado mayor (caja YuNet = cejas a barbilla)
+    face_air: 0.3              # deseable a los lados (coste suave w_air)
+    face_air_top: 0.6          # deseable arriba (pelo)
+    face_air_bottom: 0.8       # deseable abajo (cuello, hombros)
+    face_air_min: 0.12         # obligatorio en todos los lados; menos cuenta como cara cortada
+    # Cuerpo bajo cada cara (coste suave w_body), recortado a la foto
+    body_height: 10.0          # en alturas de cara, de la barbilla a los pies
+    body_width: 2.6            # en anchos de cara (hombros)
+    # Búsqueda
+    max_zoom: 1.0              # >1 permite ventanas menores (p. ej. 1,15 para sacar caras del pliegue)
+    zoom_steps: 4
+    search_step: 0.004         # paso entre posiciones candidatas (fracción de la foto)
+    # Composición
+    center_y: 0.4              # sin nada que seguir: altura de la ventana (0 arriba, 0,5 centro)
+    face_y: 0.4                # altura preferida del centro de las caras dentro del recorte
+    # Pesos del coste (≥ 0)
+    w_loss: 1.0                # por fracción de la foto que no se ve
+    w_sal: 1.0                 # por fracción de saliencia fuera
+    w_face: 10.0               # por cara importante cortada (la mayor pesa 1; las demás √área relativa)
+    w_air: 0.5                 # aire deseable que falta (0–1, media ponderada)
+    w_body: 0.3                # parte del cuerpo fuera (0–1, media ponderada)
+    w_band: 5.0                # por cara importante en el pliegue
+    w_comp: 0.05               # sujeto (caras o saliencia) lejos de tercios/centro
+    w_center: 0.02             # desempate: preferir la posición natural (centrada)
+  paginate:
+    # Búsqueda (programación dinámica por capítulo)
+    max_photos_page: 6         # fotos por página como mucho
+    page_options: 3            # maquetas distintas que se guardan por (ventana, nº de fotos, lado)
+    spread_options: 3          # pliegos que se guardan por (inicio, fin, clase), de firmas distintas
+    max_drops: 3               # reservas que una página puede saltarse entre sus fotos
+    max_gap: 2                 # fotos que se pueden saltar entre las dos páginas de un pliego
+    min_kept: 0.4              # un hueco que dejaría ver menos de esto de la foto ni se calcula…
+    w_forbidden: 30.0          # …y cuesta esto (solo si no queda otra salida)
+    aspect_step: 0.02          # proporciones de hueco agrupadas en pasos de un 2 % para la tabla de costes
+    # Por hueco
+    w_crop: 1.5                # × coste del recorte de album.crop (que una apaisada no vaya a un hueco vertical)
+    w_face_cut: 5.0            # por cara cortada
+    w_face_fold: 3.0           # por cara en el pliegue
+    dpi_weight: 1.0            # de dpi_target a dpi_min (cuadrático)
+    dpi_below_min: 20.0        # por debajo de dpi_min, por cada 100 % que falte
+    prominence_lo: 0.05        # área de página de un hueco «pequeño» (prominencia 0)…
+    prominence_hi: 0.8         # …y de uno de página entera (prominencia 1), escala logarítmica
+    prominence_floor: 0.35     # por debajo (≈ hueco de 4,5×6 módulos) una floja no gana nada por ir más pequeña
+    w_strong_small: 1.0        # foto que no va grande: w × valor × (1 − prominencia)
+    w_weak_big: 1.0            # foto floja en hueco grande: w × (1 − valor) × (prominencia − suelo)
+    w_reserve: 0.1             # por reserva colocada
+    # Por página y pliego
+    w_scene_page: 2.0          # cambio de escena dentro de una página
+    w_scene_spread: 0.4        # cambio de escena entre las dos páginas de un pliego (en el corte: 0)
+    w_label: 1.5               # escena con rótulo que empieza en una página sin cabecera
+    w_split: 2.0               # escena que cabe en un pliego, partida entre dos
+    w_split_big: 0.2           # escena del doble de scene_fit o más, partida (rampa entre ambos)
+    scene_fit: 6               # una escena con hasta estas elegidas «cabe en un pliego»
+    w_orphan: 0.6              # el corte deja una sola foto de la escena a un lado
+    color_threshold: 16.0      # ΔE (Lab) entre las páginas enfrentadas que no cuesta…
+    color_range: 30.0          # …y lo que hay que pasarse para el coste entero
+    w_color: 0.6
+    w_bleed: 0.0               # por foto a sangre en las páginas interiores (lo sube el estilo Minimal)
+    balance_tolerance: 3       # diferencia de nº de fotos entre las dos páginas que no cuesta
+    w_balance: 0.15            # por foto de diferencia por encima
+    w_asymmetry: 0.6           # mismo nº de fotos enfrentadas con maquetas distintas y el mismo sangrado
+    # Ritmo entre pliegos
+    airy_max: 2                # pliego respirado: hasta estas fotos
+    dense_min: 6               # denso: desde estas (medio, entre ambos)
+    w_rhythm: 0.5              # misma clase que el pliego anterior
+    w_family: 0.25             # por familia de maqueta repetida con el pliego anterior
+    boundary_class: airy       # lo que rodea al cuerpo (apertura, cierre) cuenta como respirado
+    # Saltos
+    w_skip: 3.0                # elegida fuera: w_skip × (0,5 + valor); reserva: 0; fijada: nunca

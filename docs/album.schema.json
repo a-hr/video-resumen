@@ -1,0 +1,1365 @@
+{
+  "$defs": {
+    "CityBase": {
+      "description": "Plano de la ciudad detrás de la ruta (`citymap`). Las capas van en ficheros aparte: pesan.",
+      "properties": {
+        "rect": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rect",
+          "type": "array"
+        },
+        "svg": {
+          "title": "Svg",
+          "type": "string"
+        },
+        "data": {
+          "title": "Data",
+          "type": "string"
+        },
+        "ground": {
+          "title": "Ground",
+          "type": "string"
+        }
+      },
+      "required": [
+        "rect",
+        "svg",
+        "data",
+        "ground"
+      ],
+      "title": "CityBase",
+      "type": "object"
+    },
+    "Cover": {
+      "properties": {
+        "photo_id": {
+          "title": "Photo Id",
+          "type": "string"
+        },
+        "image": {
+          "$ref": "#/$defs/ImageRef"
+        },
+        "crop": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Crop",
+          "type": "array"
+        },
+        "quad": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quad"
+        },
+        "dpi": {
+          "default": 0.0,
+          "title": "Dpi",
+          "type": "number"
+        },
+        "kept": {
+          "default": 1.0,
+          "title": "Kept",
+          "type": "number"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "subtitle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtitle"
+        }
+      },
+      "required": [
+        "photo_id",
+        "image",
+        "crop",
+        "title"
+      ],
+      "title": "Cover",
+      "type": "object"
+    },
+    "EditableText": {
+      "description": "Un texto del pliego que el usuario puede cambiar (para la web; el motor de salida lo ignora).",
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "title",
+            "dates",
+            "chapter",
+            "scene",
+            "caption"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "page": {
+          "title": "Page",
+          "type": "integer"
+        },
+        "value": {
+          "title": "Value",
+          "type": "string"
+        },
+        "auto": {
+          "default": "",
+          "title": "Auto",
+          "type": "string"
+        }
+      },
+      "required": [
+        "key",
+        "kind",
+        "page",
+        "value"
+      ],
+      "title": "EditableText",
+      "type": "object"
+    },
+    "FontRef": {
+      "properties": {
+        "key": {
+          "title": "Key",
+          "type": "string"
+        },
+        "family": {
+          "title": "Family",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "variable": {
+          "default": false,
+          "title": "Variable",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "key",
+        "family",
+        "path"
+      ],
+      "title": "FontRef",
+      "type": "object"
+    },
+    "Format": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "width_mm": {
+          "description": "Una página, a corte",
+          "title": "Width Mm",
+          "type": "number"
+        },
+        "height_mm": {
+          "title": "Height Mm",
+          "type": "number"
+        },
+        "bleed_mm": {
+          "title": "Bleed Mm",
+          "type": "number"
+        },
+        "safe_mm": {
+          "title": "Safe Mm",
+          "type": "number"
+        },
+        "fold_mm": {
+          "title": "Fold Mm",
+          "type": "number"
+        },
+        "dpi_target": {
+          "title": "Dpi Target",
+          "type": "integer"
+        },
+        "dpi_min": {
+          "title": "Dpi Min",
+          "type": "integer"
+        },
+        "gutter_mm": {
+          "title": "Gutter Mm",
+          "type": "number"
+        },
+        "margins": {
+          "$ref": "#/$defs/Margins"
+        },
+        "columns": {
+          "title": "Columns",
+          "type": "integer"
+        },
+        "rows": {
+          "title": "Rows",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "width_mm",
+        "height_mm",
+        "bleed_mm",
+        "safe_mm",
+        "fold_mm",
+        "dpi_target",
+        "dpi_min",
+        "gutter_mm",
+        "margins",
+        "columns",
+        "rows"
+      ],
+      "title": "Format",
+      "type": "object"
+    },
+    "ImageRef": {
+      "properties": {
+        "original": {
+          "title": "Original",
+          "type": "string"
+        },
+        "work": {
+          "title": "Work",
+          "type": "string"
+        },
+        "thumb": {
+          "title": "Thumb",
+          "type": "string"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "original",
+        "work",
+        "thumb",
+        "width",
+        "height"
+      ],
+      "title": "ImageRef",
+      "type": "object"
+    },
+    "LiveFrame": {
+      "description": "Un fotograma de una secuencia: ocupa parte del marco de su foto.",
+      "properties": {
+        "t": {
+          "title": "T",
+          "type": "number"
+        },
+        "rect": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rect",
+          "type": "array"
+        },
+        "image": {
+          "$ref": "#/$defs/ImageRef"
+        },
+        "crop": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Crop",
+          "type": "array"
+        },
+        "dpi": {
+          "title": "Dpi",
+          "type": "number"
+        }
+      },
+      "required": [
+        "t",
+        "rect",
+        "image",
+        "crop",
+        "dpi"
+      ],
+      "title": "LiveFrame",
+      "type": "object"
+    },
+    "MapElement": {
+      "properties": {
+        "type": {
+          "const": "map",
+          "default": "map",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "pages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Pages",
+          "type": "array"
+        },
+        "rect": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rect",
+          "type": "array"
+        },
+        "polylines": {
+          "default": [],
+          "items": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "title": "Polylines",
+          "type": "array"
+        },
+        "points": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MapPoint"
+          },
+          "title": "Points",
+          "type": "array"
+        },
+        "labels": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/MapLabel"
+          },
+          "title": "Labels",
+          "type": "array"
+        },
+        "stroke": {
+          "title": "Stroke",
+          "type": "string"
+        },
+        "stroke_mm": {
+          "default": 0.35,
+          "title": "Stroke Mm",
+          "type": "number"
+        },
+        "dash_mm": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": [
+            1.2,
+            1.0
+          ],
+          "title": "Dash Mm"
+        },
+        "fill": {
+          "title": "Fill",
+          "type": "string"
+        },
+        "land": {
+          "default": [],
+          "items": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "title": "Land",
+          "type": "array"
+        },
+        "land_fill": {
+          "default": "#f3f0ea",
+          "title": "Land Fill",
+          "type": "string"
+        },
+        "land_stroke": {
+          "default": "#d9d3c7",
+          "title": "Land Stroke",
+          "type": "string"
+        },
+        "land_stroke_mm": {
+          "default": 0.15,
+          "title": "Land Stroke Mm",
+          "type": "number"
+        },
+        "base": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CityBase"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "halo_mm": {
+          "default": 0.0,
+          "title": "Halo Mm",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "pages",
+        "rect",
+        "stroke",
+        "fill"
+      ],
+      "title": "MapElement",
+      "type": "object"
+    },
+    "MapLabel": {
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "anchor": {
+          "default": "start",
+          "enum": [
+            "start",
+            "middle",
+            "end"
+          ],
+          "title": "Anchor",
+          "type": "string"
+        },
+        "size_pt": {
+          "title": "Size Pt",
+          "type": "number"
+        },
+        "font": {
+          "default": "sans",
+          "title": "Font",
+          "type": "string"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weight"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "text",
+        "size_pt"
+      ],
+      "title": "MapLabel",
+      "type": "object"
+    },
+    "MapPoint": {
+      "properties": {
+        "x": {
+          "title": "X",
+          "type": "number"
+        },
+        "y": {
+          "title": "Y",
+          "type": "number"
+        },
+        "r": {
+          "title": "R",
+          "type": "number"
+        },
+        "emphasis": {
+          "default": false,
+          "title": "Emphasis",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "x",
+        "y",
+        "r"
+      ],
+      "title": "MapPoint",
+      "type": "object"
+    },
+    "Margins": {
+      "properties": {
+        "top": {
+          "title": "Top",
+          "type": "number"
+        },
+        "bottom": {
+          "title": "Bottom",
+          "type": "number"
+        },
+        "outer": {
+          "title": "Outer",
+          "type": "number"
+        },
+        "inner": {
+          "title": "Inner",
+          "type": "number"
+        }
+      },
+      "required": [
+        "top",
+        "bottom",
+        "outer",
+        "inner"
+      ],
+      "title": "Margins",
+      "type": "object"
+    },
+    "PhotoElement": {
+      "properties": {
+        "type": {
+          "const": "photo",
+          "default": "photo",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "pages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Pages",
+          "type": "array"
+        },
+        "rect": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rect",
+          "type": "array"
+        },
+        "photo_id": {
+          "title": "Photo Id",
+          "type": "string"
+        },
+        "image": {
+          "$ref": "#/$defs/ImageRef"
+        },
+        "crop": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Crop",
+          "type": "array"
+        },
+        "quad": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                },
+                {
+                  "maxItems": 2,
+                  "minItems": 2,
+                  "prefixItems": [
+                    {
+                      "type": "number"
+                    },
+                    {
+                      "type": "number"
+                    }
+                  ],
+                  "type": "array"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Quad"
+        },
+        "fit": {
+          "default": "cover",
+          "enum": [
+            "cover",
+            "contain"
+          ],
+          "title": "Fit",
+          "type": "string"
+        },
+        "bleed": {
+          "default": [],
+          "items": {
+            "enum": [
+              "top",
+              "bottom",
+              "outer",
+              "inner"
+            ],
+            "type": "string"
+          },
+          "title": "Bleed",
+          "type": "array"
+        },
+        "size": {
+          "default": "medium",
+          "enum": [
+            "hero",
+            "large",
+            "medium",
+            "small"
+          ],
+          "title": "Size",
+          "type": "string"
+        },
+        "role": {
+          "default": "body",
+          "enum": [
+            "cover",
+            "hero",
+            "body",
+            "closer"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "scene": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scene"
+        },
+        "dpi": {
+          "title": "Dpi",
+          "type": "number"
+        },
+        "kept": {
+          "title": "Kept",
+          "type": "number"
+        },
+        "crop_manual": {
+          "default": false,
+          "title": "Crop Manual",
+          "type": "boolean"
+        },
+        "live_t": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Live T"
+        },
+        "frames": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/LiveFrame"
+          },
+          "title": "Frames",
+          "type": "array"
+        },
+        "warnings": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Warnings",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "pages",
+        "rect",
+        "photo_id",
+        "image",
+        "crop",
+        "dpi",
+        "kept"
+      ],
+      "title": "PhotoElement",
+      "type": "object"
+    },
+    "Spread": {
+      "properties": {
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "kind": {
+          "enum": [
+            "title",
+            "front",
+            "opening",
+            "body",
+            "closing"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "pages": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          ],
+          "title": "Pages",
+          "type": "array"
+        },
+        "chapter": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Chapter"
+        },
+        "scenes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Scenes",
+          "type": "array"
+        },
+        "templates": {
+          "items": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Templates",
+          "type": "array"
+        },
+        "cost": {
+          "default": 0.0,
+          "title": "Cost",
+          "type": "number"
+        },
+        "cost_detail": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "default": {},
+          "title": "Cost Detail",
+          "type": "object"
+        },
+        "locked": {
+          "default": false,
+          "title": "Locked",
+          "type": "boolean"
+        },
+        "texts": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/EditableText"
+          },
+          "title": "Texts",
+          "type": "array"
+        },
+        "elements": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "map": "#/$defs/MapElement",
+                "photo": "#/$defs/PhotoElement",
+                "text": "#/$defs/TextElement"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/PhotoElement"
+              },
+              {
+                "$ref": "#/$defs/TextElement"
+              },
+              {
+                "$ref": "#/$defs/MapElement"
+              }
+            ]
+          },
+          "title": "Elements",
+          "type": "array"
+        }
+      },
+      "required": [
+        "index",
+        "kind",
+        "pages",
+        "templates",
+        "elements"
+      ],
+      "title": "Spread",
+      "type": "object"
+    },
+    "Style": {
+      "properties": {
+        "name": {
+          "default": "clasico",
+          "title": "Name",
+          "type": "string"
+        },
+        "paper": {
+          "title": "Paper",
+          "type": "string"
+        },
+        "ink": {
+          "title": "Ink",
+          "type": "string"
+        },
+        "muted": {
+          "title": "Muted",
+          "type": "string"
+        },
+        "fonts": {
+          "items": {
+            "$ref": "#/$defs/FontRef"
+          },
+          "title": "Fonts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "paper",
+        "ink",
+        "muted",
+        "fonts"
+      ],
+      "title": "Style",
+      "type": "object"
+    },
+    "TextElement": {
+      "properties": {
+        "type": {
+          "const": "text",
+          "default": "text",
+          "title": "Type",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "pages": {
+          "items": {
+            "type": "integer"
+          },
+          "title": "Pages",
+          "type": "array"
+        },
+        "rect": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Rect",
+          "type": "array"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "style": {
+          "enum": [
+            "title",
+            "title_dates",
+            "title_route",
+            "chapter_number",
+            "chapter_title",
+            "chapter_dates",
+            "chapter_places",
+            "scene",
+            "caption",
+            "colophon",
+            "summary"
+          ],
+          "title": "Style",
+          "type": "string"
+        },
+        "font": {
+          "title": "Font",
+          "type": "string"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Weight"
+        },
+        "size_pt": {
+          "title": "Size Pt",
+          "type": "number"
+        },
+        "line_height": {
+          "default": 1.2,
+          "title": "Line Height",
+          "type": "number"
+        },
+        "tracking": {
+          "default": 0.0,
+          "title": "Tracking",
+          "type": "number"
+        },
+        "align": {
+          "default": "left",
+          "enum": [
+            "left",
+            "center",
+            "right"
+          ],
+          "title": "Align",
+          "type": "string"
+        },
+        "valign": {
+          "default": "top",
+          "enum": [
+            "top",
+            "middle",
+            "bottom"
+          ],
+          "title": "Valign",
+          "type": "string"
+        },
+        "color": {
+          "title": "Color",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "pages",
+        "rect",
+        "text",
+        "style",
+        "font",
+        "size_pt",
+        "color"
+      ],
+      "title": "TextElement",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema": {
+      "default": "resumen.album/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "folder": {
+      "title": "Folder",
+      "type": "string"
+    },
+    "name": {
+      "title": "Name",
+      "type": "string"
+    },
+    "created": {
+      "title": "Created",
+      "type": "string"
+    },
+    "format": {
+      "$ref": "#/$defs/Format"
+    },
+    "pages": {
+      "title": "Pages",
+      "type": "integer"
+    },
+    "style": {
+      "$ref": "#/$defs/Style"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "dates": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Dates"
+    },
+    "cover": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Cover"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "spreads": {
+      "items": {
+        "$ref": "#/$defs/Spread"
+      },
+      "title": "Spreads",
+      "type": "array"
+    },
+    "stats": {
+      "additionalProperties": true,
+      "default": {},
+      "title": "Stats",
+      "type": "object"
+    },
+    "warnings": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Warnings",
+      "type": "array"
+    },
+    "timings": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "default": {},
+      "title": "Timings",
+      "type": "object"
+    }
+  },
+  "required": [
+    "folder",
+    "name",
+    "created",
+    "format",
+    "pages",
+    "style",
+    "title",
+    "spreads"
+  ],
+  "title": "Album",
+  "type": "object"
+}

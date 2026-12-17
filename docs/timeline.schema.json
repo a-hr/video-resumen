@@ -1,0 +1,624 @@
+{
+  "$defs": {
+    "Audio": {
+      "properties": {
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "artist": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Artist"
+        },
+        "origin": {
+          "title": "Origin",
+          "type": "string"
+        },
+        "content_hash": {
+          "title": "Content Hash",
+          "type": "string"
+        },
+        "start": {
+          "description": "Segundo de la canción donde empieza el vídeo",
+          "title": "Start",
+          "type": "number"
+        },
+        "duration": {
+          "title": "Duration",
+          "type": "number"
+        },
+        "fade_in": {
+          "title": "Fade In",
+          "type": "number"
+        },
+        "fade_out": {
+          "title": "Fade Out",
+          "type": "number"
+        },
+        "tempo": {
+          "title": "Tempo",
+          "type": "number"
+        }
+      },
+      "required": [
+        "path",
+        "title",
+        "origin",
+        "content_hash",
+        "start",
+        "duration",
+        "fade_in",
+        "fade_out",
+        "tempo"
+      ],
+      "title": "Audio",
+      "type": "object"
+    },
+    "ColorInfo": {
+      "properties": {
+        "range": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Range"
+        },
+        "primaries": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Primaries"
+        },
+        "transfer": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Transfer"
+        },
+        "matrix": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Matrix"
+        },
+        "hdr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Hdr"
+        }
+      },
+      "title": "ColorInfo",
+      "type": "object"
+    },
+    "KenBurns": {
+      "properties": {
+        "start": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "Start",
+          "type": "array"
+        },
+        "end": {
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "title": "End",
+          "type": "array"
+        },
+        "easing": {
+          "default": "ease_in_out",
+          "enum": [
+            "linear",
+            "ease_in_out"
+          ],
+          "title": "Easing",
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "end"
+      ],
+      "title": "KenBurns",
+      "type": "object"
+    },
+    "Media": {
+      "properties": {
+        "type": {
+          "enum": [
+            "image",
+            "video"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "still": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Still"
+        },
+        "clip_in": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clip In"
+        },
+        "clip_out": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Clip Out"
+        },
+        "speed": {
+          "default": 1.0,
+          "title": "Speed",
+          "type": "number"
+        },
+        "rotation": {
+          "default": 0,
+          "title": "Rotation",
+          "type": "integer"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ColorInfo"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "required": [
+        "type",
+        "path",
+        "width",
+        "height"
+      ],
+      "title": "Media",
+      "type": "object"
+    },
+    "OutputFormat": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "width": {
+          "title": "Width",
+          "type": "integer"
+        },
+        "height": {
+          "title": "Height",
+          "type": "integer"
+        },
+        "fps": {
+          "title": "Fps",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "width",
+        "height",
+        "fps"
+      ],
+      "title": "OutputFormat",
+      "type": "object"
+    },
+    "Shot": {
+      "properties": {
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "photo_id": {
+          "title": "Photo Id",
+          "type": "string"
+        },
+        "role": {
+          "enum": [
+            "opener",
+            "body",
+            "closer"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "moment": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Moment"
+        },
+        "start": {
+          "title": "Start",
+          "type": "number"
+        },
+        "end": {
+          "title": "End",
+          "type": "number"
+        },
+        "start_frame": {
+          "title": "Start Frame",
+          "type": "integer"
+        },
+        "end_frame": {
+          "title": "End Frame",
+          "type": "integer"
+        },
+        "beats": {
+          "title": "Beats",
+          "type": "integer"
+        },
+        "energy": {
+          "title": "Energy",
+          "type": "number"
+        },
+        "media": {
+          "$ref": "#/$defs/Media"
+        },
+        "fit": {
+          "enum": [
+            "cover",
+            "blur_pad"
+          ],
+          "title": "Fit",
+          "type": "string"
+        },
+        "kenburns": {
+          "$ref": "#/$defs/KenBurns"
+        },
+        "focus": {
+          "anyOf": [
+            {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Focus"
+        },
+        "transition_in": {
+          "$ref": "#/$defs/Transition",
+          "default": {
+            "type": "cut",
+            "duration": 0.0
+          }
+        }
+      },
+      "required": [
+        "index",
+        "photo_id",
+        "role",
+        "moment",
+        "start",
+        "end",
+        "start_frame",
+        "end_frame",
+        "beats",
+        "energy",
+        "media",
+        "fit",
+        "kenburns"
+      ],
+      "title": "Shot",
+      "type": "object"
+    },
+    "TextOverlay": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "title",
+            "outro"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "text": {
+          "title": "Text",
+          "type": "string"
+        },
+        "subtitle": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Subtitle"
+        },
+        "start": {
+          "title": "Start",
+          "type": "number"
+        },
+        "end": {
+          "title": "End",
+          "type": "number"
+        },
+        "start_frame": {
+          "title": "Start Frame",
+          "type": "integer"
+        },
+        "end_frame": {
+          "title": "End Frame",
+          "type": "integer"
+        },
+        "position": {
+          "default": "center",
+          "enum": [
+            "center",
+            "upper",
+            "lower"
+          ],
+          "title": "Position",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "text",
+        "start",
+        "end",
+        "start_frame",
+        "end_frame"
+      ],
+      "title": "TextOverlay",
+      "type": "object"
+    },
+    "Transition": {
+      "properties": {
+        "type": {
+          "default": "cut",
+          "enum": [
+            "cut",
+            "crossfade"
+          ],
+          "title": "Type",
+          "type": "string"
+        },
+        "duration": {
+          "default": 0.0,
+          "title": "Duration",
+          "type": "number"
+        }
+      },
+      "title": "Transition",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "schema": {
+      "default": "resumen.timeline/1",
+      "title": "Schema",
+      "type": "string"
+    },
+    "folder": {
+      "title": "Folder",
+      "type": "string"
+    },
+    "template": {
+      "title": "Template",
+      "type": "string"
+    },
+    "format": {
+      "$ref": "#/$defs/OutputFormat"
+    },
+    "duration": {
+      "title": "Duration",
+      "type": "number"
+    },
+    "frames": {
+      "title": "Frames",
+      "type": "integer"
+    },
+    "seed": {
+      "title": "Seed",
+      "type": "integer"
+    },
+    "fade_in": {
+      "title": "Fade In",
+      "type": "number"
+    },
+    "fade_out": {
+      "title": "Fade Out",
+      "type": "number"
+    },
+    "audio": {
+      "$ref": "#/$defs/Audio"
+    },
+    "beats": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Beats",
+      "type": "array"
+    },
+    "downbeats": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Downbeats",
+      "type": "array"
+    },
+    "energy_hz": {
+      "title": "Energy Hz",
+      "type": "integer"
+    },
+    "energy": {
+      "items": {
+        "type": "number"
+      },
+      "title": "Energy",
+      "type": "array"
+    },
+    "shots": {
+      "items": {
+        "$ref": "#/$defs/Shot"
+      },
+      "title": "Shots",
+      "type": "array"
+    },
+    "texts": {
+      "items": {
+        "$ref": "#/$defs/TextOverlay"
+      },
+      "title": "Texts",
+      "type": "array"
+    },
+    "notes": {
+      "default": [],
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "created": {
+      "title": "Created",
+      "type": "string"
+    }
+  },
+  "required": [
+    "folder",
+    "template",
+    "format",
+    "duration",
+    "frames",
+    "seed",
+    "fade_in",
+    "fade_out",
+    "audio",
+    "beats",
+    "downbeats",
+    "energy_hz",
+    "energy",
+    "shots",
+    "texts",
+    "created"
+  ],
+  "title": "Timeline",
+  "type": "object"
+}

@@ -1,0 +1,18 @@
+# Ajustes solo de este equipo. Copia este fichero como config.local.yaml (no se sube a git) y deja
+# únicamente lo que quieras cambiar: se combina con config.yaml, clave a clave.
+
+# Programas que no están en el PATH
+# tools:
+#   ffmpeg: C:/ffmpeg/bin/ffmpeg.exe
+#   ffprobe: C:/ffmpeg/bin/ffprobe.exe
+#   exiftool: C:/exiftool/exiftool.exe
+
+# Equipo con poca memoria: menos procesos a la vez
+# ingest: {workers: 4}
+# render: {workers: 4}
+# album:
+#   features: {workers: 4}
+#   render: {workers: 2}
+
+# Sin gráfica compatible, o para comparar resultados entre equipos
+# analysis: {device: cpu}

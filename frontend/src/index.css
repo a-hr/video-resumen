@@ -1,0 +1,26 @@
+@import "tailwindcss";
+
+/* Sin ratón no hay «pasar por encima»: lo que solo aparece así tiene que verse siempre */
+@custom-variant touch (@media (hover: none));
+
+@theme {
+  --color-accent: #2a78d6;
+  --color-accent-strong: #1f63b8;
+  --color-live: #eb6834;
+  --color-pin: #2a78d6;
+  --color-warn: #c2410c;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, system-ui, sans-serif;
+}
+
+:root {
+  color-scheme: light dark;
+}
+
+body {
+  @apply bg-stone-50 text-stone-900 antialiased dark:bg-stone-950 dark:text-stone-100;
+}
+
+/* Barras de desplazamiento discretas en las tiras horizontales */
+.scroll-thin {
+  scrollbar-width: thin;
+}

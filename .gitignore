@@ -1,0 +1,32 @@
+# Datos personales: nunca al repo (sin «/» final: también si son enlaces a otro disco)
+/samples
+/music
+
+# Derivados y salidas
+/.cache
+/output
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+
+# Ajustes de cada equipo
+/config.local.yaml
+.env
+.claude/settings.local.json
+
+# Frontend
+node_modules/
+frontend/dist/
+*.tsbuildinfo
+
+# macOS
+.DS_Store
+
+# Windows
+Thumbs.db
+desktop.ini
